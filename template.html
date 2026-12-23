@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tritillion</title>
 <style>
-  :root { --navy: #182B49; --gold: #FFCD00; --bg: #F6EBD0; --blue: #1D6FD1; --light: #9FD3FF; --grey: #C5C9D0; }
+  :root { --navy: #182B49; --gold: #FFCD00; --bg: #F6EBD0; --blue: #1D6FD1; --mid: #2B5C9E; --grey: #C5C9D0; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--navy); font: 17px/1.45 system-ui, sans-serif; }
   [hidden] { display: none !important; }
@@ -23,9 +23,13 @@
        color: var(--gold); -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; }
   .tagline { text-align: center; margin: 0 auto; max-width: 22em; }
   .bottom { margin-top: auto; }
-  #startForm input { margin-bottom: 10px; text-align: center; font-size: max(13px, min(3.6vw, 16px)); }
-  .row { display: flex; gap: 10px; }
-  .row .grow { flex: 1; }
+  #startForm input { margin-bottom: 10px; }
+  .start { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 18px; }
+  .key { display: inline-block; background: #fff; color: #111; border: 3px solid #000; border-bottom-width: 9px; border-radius: 12px; padding: 3px 14px; font: 900 1rem/1.3 Arial, system-ui, sans-serif; }
+  .row { display: flex; gap: 8px; align-items: stretch; }
+  .row .grow { flex: 1; min-width: 0; }
+  button.key { cursor: pointer; padding: 0 10px; }
+  input::placeholder { color: #9AA1AC; opacity: 1; }
   dialog { border: 3px solid var(--navy); border-radius: 16px; width: max(33.33vw, 240px); height: max(33.33vh, 240px); padding: 12px; color: var(--navy); text-align: center; }
   dialog::backdrop { background: #182B4988; }
   dialog h2 { margin: 0 0 12px; text-transform: uppercase; }
@@ -33,23 +37,32 @@
   .top { display: flex; gap: 12px; align-items: flex-start; }
   .track { flex: 1; display: flex; gap: 4px; background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 5px; }
   .track span { flex: 1; height: 12px; border-radius: 4px; background: var(--grey); }
-  .track span.done { background: var(--blue); }
+  .track span.done { background: var(--mid); }
   .track span.now { animation: pulse 1.8s ease-in-out infinite; }
-  @keyframes pulse { 0%, 100% { background: var(--grey); } 50% { background: var(--light); } }
+  @keyframes pulse { 0%, 100% { background: var(--grey); } 50% { background: var(--mid); } }
   .score { background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 2px 12px 4px; text-align: center; min-width: 76px; }
   .score small { display: block; font-weight: 800; font-size: .7rem; letter-spacing: .1em; }
   .score b { font-size: 1.5rem; }
-  #prompt { text-align: center; font-size: 1.8rem; margin: auto 0; padding: 24px 0; }
-  .clock { position: relative; width: 84px; height: 84px; margin: 0 auto 10px; }
+  .stage { margin: auto 0; padding: 20px 0; }
+  .panel { min-height: 270px; background: #ffffff8c; border: 2px solid #182B4955; border-radius: 18px; padding: 20px 16px; text-align: center;
+           display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
+  .panel h2 { margin: 0; font-size: 1.7rem; line-height: 1.25; }
+  #count { color: #C62828; font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+  .hint { font-size: .72rem; font-weight: 800; letter-spacing: .1em; }
+  #rTier { font-size: 1.8rem; font-weight: 900; text-transform: uppercase; border-radius: 99px; padding: 2px 18px; }
+  #rAnswer { font-size: 1rem; }
+  #rPoints { font-size: 1.5rem; font-weight: 900; }
+  #quip { background: #fff; border: 1px solid #182B4955; border-radius: 10px; padding: 8px 12px; font-size: .85rem; max-width: 26em; }
+  .controls { min-height: 130px; }
+  .clock { position: relative; width: 52px; height: 52px; flex: none; align-self: center; }
   .clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .clock circle { fill: #fff; stroke: var(--grey); stroke-width: 8; }
+  .clock circle { fill: #fff; stroke: var(--grey); stroke-width: 10; }
   .clock #ring { fill: none; stroke: var(--blue); }
-  .clock b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.7rem; }
+  .clock b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.1rem; }
   .bar { height: 8px; background: var(--grey); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
   .bar div { height: 100%; background: var(--blue); }
-  #message { min-height: 3em; text-align: center; font-weight: 600; margin: 10px 0; }
-  #nextArea { min-height: 50px; }
-  #nextArea button { width: 100%; }
+  #message { min-height: 3em; text-align: center; font-weight: 600; margin: 10px 0 0; }
+  #next { display: block; width: 50%; margin: 0 auto; }
   .total { text-align: center; font-size: 3.4rem; font-weight: 900; margin: 0; }
   .card { background: #fff; border: 2px solid var(--navy); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
   .card small { display: block; color: #55617a; }
@@ -75,11 +88,8 @@
   <h1>TRITILLION</h1>
   <p class="tagline">7 prompts. 25 seconds each. Rarer answers help you climb higher.</p>
   <form id="startForm" class="bottom">
-    <input id="name" maxlength="20" autocomplete="nickname" placeholder="Add your name to show up on the leaderboard" aria-label="Your name">
-    <div class="row">
-      <button class="dark grow">START THE CLIMB</button>
-      <button>ENTER</button>
-    </div>
+    <input id="name" maxlength="20" autocomplete="nickname" placeholder="Add your name to join the leaderboard!" aria-label="Your name">
+    <button class="dark start"><span>START THE CLIMB</span><span class="key">Enter</span></button>
   </form>
 </section>
 
@@ -92,19 +102,33 @@
     <div class="track" id="track" role="img"></div>
     <div class="score"><small>SCORE</small><b id="score">0</b></div>
   </div>
-  <h2 id="prompt"></h2>
-  <div>
-    <div class="clock">
-      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="ring" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100"/></svg>
-      <b id="seconds">25</b>
+  <div class="stage">
+    <div class="panel" id="question">
+      <span id="count"></span>
+      <h2 id="prompt"></h2>
+      <span class="hint">▲ RARER ANSWERS CLIMB HIGHER ▲</span>
     </div>
-    <div class="bar"><div id="fill"></div></div>
-    <form id="form" class="row">
-      <input id="guess" class="grow" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
-      <button id="submit">CLIMB</button>
-    </form>
-    <p id="message" aria-live="polite"></p>
-    <div id="nextArea"><button id="next" class="dark" hidden>CONTINUE</button></div>
+    <div class="panel" id="result" aria-live="polite" hidden>
+      <span id="rTier"></span>
+      <span id="rAnswer"></span>
+      <span id="rPoints"></span>
+      <span id="quip"></span>
+    </div>
+  </div>
+  <div class="controls">
+    <div id="answering">
+      <div class="bar"><div id="fill"></div></div>
+      <form id="form" class="row">
+        <div class="clock">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="ring" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100"/></svg>
+          <b id="seconds">25</b>
+        </div>
+        <input id="guess" class="grow" placeholder="TYPE AN ANSWER…" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
+        <button id="submit" class="key">Enter</button>
+      </form>
+      <p id="message" aria-live="polite"></p>
+    </div>
+    <button id="next" class="dark" hidden>CLIMB</button>
   </div>
 </section>
 
@@ -121,6 +145,15 @@ const GAME = __DATA__;
 __MATCH__
 const SECONDS = 25, SHOWN_PER_TIER = 100;
 const TIERS = { 10: "Raccoon", 30: "Geisel", 60: "Fallen Star", 85: "King Triton", 100: "Sun God" };
+// One line is picked at random for the tier scored (0 = no answer).
+const QUIPS = {
+  0: ["Not even a guess? Geisel is judging you from all eight floors.", "The clock won that one. Rematch?", "Silence. Bold strategy."],
+  10: ["Raccoon tier. You grabbed the first thing out of the bin.", "Groundbreaking. Truly nobody else thought of that.", "Safe. Very safe. Suspiciously safe."],
+  30: ["Solid. You have definitely left your dorm at least once.", "Not bad! You're a few floors up Geisel.", "Respectable. The raccoons are a little jealous."],
+  60: ["Ooh, you actually pay attention around here.", "Nice pull. Tilted like Fallen Star, but still standing.", "Now we're climbing."],
+  85: ["Royalty. King Triton tips his trident to you.", "Deep cut! Do you work for the campus tour team?", "Okay, show-off. Keep going."],
+  100: ["SUN GOD. Are you secretly the Chancellor?", "Legendary. They should name a building after you.", "Nobody knows this campus like you. Nobody."],
+};
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -136,20 +169,27 @@ function show(id) {
 }
 const score = () => results.reduce((sum, r) => sum + r.points, 0);
 
-// Progress segments: finished prompts are solid, the current one pulses.
-function drawTrack(done) {
-  $("track").replaceChildren(...GAME.map((_, i) => el("span", undefined, i < done ? "done" : i === done ? "now" : "")));
+// Progress segments: finished prompts are solid. Only a prompt being answered pulses.
+function drawTrack(done, active) {
+  $("track").replaceChildren(...GAME.map((_, i) => el("span", undefined, i < done ? "done" : i === active ? "now" : "")));
   $("track").setAttribute("aria-label", `${done} of ${GAME.length} prompts answered`);
+}
+
+// Swap between the question (with the answer box) and the result card.
+function reveal(answered) {
+  $("question").hidden = $("answering").hidden = answered;
+  $("result").hidden = $("next").hidden = !answered;
 }
 
 function newGame() { round = 0; results = []; rejected = []; $("score").textContent = 0; show("round"); startRound(); }
 
 function startRound() {
   pending = null;
-  drawTrack(round);
+  reveal(false);
+  drawTrack(round, round);
+  $("count").textContent = `Prompt ${round + 1} of ${GAME.length}`;
   $("prompt").textContent = GAME[round].prompt;
   $("message").textContent = "";
-  $("next").hidden = true;
   $("guess").value = "";
   $("guess").disabled = $("submit").disabled = false;
   $("guess").focus();
@@ -161,7 +201,11 @@ function startRound() {
 function tick() {
   const left = Math.max(0, deadline - Date.now());
   const percent = left / (SECONDS * 10);
+  // Fade from blue (29, 111, 209) to red (211, 47, 47) as time runs out.
+  const used = 1 - percent / 100;
+  const color = `rgb(${[[29, 211], [111, 47], [209, 47]].map(([a, b]) => Math.round(a + (b - a) * used))})`;
   $("fill").style.width = `${percent}%`;
+  $("fill").style.background = $("ring").style.stroke = color;
   $("ring").style.strokeDashoffset = 100 - percent;
   $("seconds").textContent = Math.ceil(left / 1000);
   if (!left) finish(null);
@@ -173,9 +217,13 @@ function finish(answer) {
   results.push({ question: GAME[round], name, points });
   drawTrack(round + 1);
   $("score").textContent = score();
-  $("message").textContent = answer ? `${name}: ${points} points (${TIERS[points]})` : "Time's up. 0 points.";
+  $("rTier").textContent = TIERS[points] || "Missed";
+  $("rTier").className = `t${points}`;
+  $("rAnswer").textContent = answer ? `“${name}”` : "No answer";
+  $("rPoints").textContent = `+${points} PTS`;
+  $("quip").textContent = QUIPS[points][Math.floor(Math.random() * QUIPS[points].length)];
   $("guess").disabled = $("submit").disabled = true;
-  $("next").hidden = false;
+  reveal(true);
   $("next").focus();
 }
 
