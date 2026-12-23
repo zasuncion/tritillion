@@ -3,75 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UCSD trivia</title>
+<title>Tritillion</title>
 <style>
+  :root { --navy: #182B49; --gold: #FFCD00; --bg: #F6EBD0; --blue: #1D6FD1; --light: #9FD3FF; --grey: #C5C9D0; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #182B49; color: #fff; font: 17px/1.5 system-ui, sans-serif; }
-  main { max-width: 520px; margin: 0 auto; padding: 32px 16px; }
-  h1 { color: #FFCD00; margin: 0 0 8px; }
-  h2 { margin: 8px 0 16px; font-size: 1.5rem; }
+  body { margin: 0; background: var(--bg); color: var(--navy); font: 17px/1.45 system-ui, sans-serif; }
   [hidden] { display: none !important; }
-  input, button { font: inherit; border-radius: 10px; padding: 12px 16px; border: 0; }
-  input { width: 100%; background: #fff; color: #111; margin-bottom: 10px; }
-  button { background: #FFCD00; color: #182B49; font-weight: 700; cursor: pointer; }
-  button.plain { background: transparent; color: #fff; border: 1px solid #ffffff66; }
-  .bar { height: 8px; background: #ffffff22; border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
-  .bar div { height: 100%; background: #FFCD00; }
-  #message { min-height: 3em; color: #FFE58A; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  ol { padding-left: 20px; } li { margin-bottom: 10px; }
-  small { color: #ffffffaa; display: block; }
+  .screen { max-width: 560px; margin: 0 auto; padding: 16px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  button, input { font: inherit; border-radius: 12px; border: 2px solid var(--navy); padding: 12px 16px; }
+  input { width: 100%; background: #fff; color: #111; }
+  button { cursor: pointer; font-weight: 800; background: var(--gold); color: var(--navy); }
+  button.dark { background: var(--navy); color: #fff; }
+  button:disabled, input:disabled { opacity: .55; cursor: default; }
+  .corner { display: flex; justify-content: space-between; }
+  .corner div { display: flex; gap: 8px; }
+  .icon { width: 46px; height: 46px; padding: 0; background: #fff; display: grid; place-items: center; }
+  .icon svg { width: 24px; height: 24px; fill: none; stroke: var(--navy); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { margin: 32px 0 8px; text-align: center; font-size: clamp(2.6rem, 13vw, 4.8rem); font-weight: 900; letter-spacing: .02em;
+       color: var(--gold); -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; }
+  .tagline { text-align: center; margin: 0 auto; max-width: 22em; }
+  .bottom { margin-top: auto; }
+  #startForm input { margin-bottom: 10px; text-align: center; font-size: max(13px, min(3.6vw, 16px)); }
+  .row { display: flex; gap: 10px; }
+  .row .grow { flex: 1; }
+  dialog { border: 3px solid var(--navy); border-radius: 16px; width: max(33.33vw, 240px); height: max(33.33vh, 240px); padding: 12px; color: var(--navy); text-align: center; }
+  dialog::backdrop { background: #182B4988; }
+  dialog h2 { margin: 0 0 12px; text-transform: uppercase; }
+  dialog form { position: absolute; bottom: 12px; left: 0; right: 0; }
+  .top { display: flex; gap: 12px; align-items: flex-start; }
+  .track { flex: 1; display: flex; gap: 4px; background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 5px; }
+  .track span { flex: 1; height: 12px; border-radius: 4px; background: var(--grey); }
+  .track span.done { background: var(--blue); }
+  .track span.now { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { background: var(--grey); } 50% { background: var(--light); } }
+  .score { background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 2px 12px 4px; text-align: center; min-width: 76px; }
+  .score small { display: block; font-weight: 800; font-size: .7rem; letter-spacing: .1em; }
+  .score b { font-size: 1.5rem; }
+  #prompt { text-align: center; font-size: 1.8rem; margin: auto 0; padding: 24px 0; }
+  .clock { position: relative; width: 84px; height: 84px; margin: 0 auto 10px; }
+  .clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .clock circle { fill: #fff; stroke: var(--grey); stroke-width: 8; }
+  .clock #ring { fill: none; stroke: var(--blue); }
+  .clock b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.7rem; }
+  .bar { height: 8px; background: var(--grey); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+  .bar div { height: 100%; background: var(--blue); }
+  #message { min-height: 3em; text-align: center; font-weight: 600; margin: 10px 0; }
+  #nextArea { min-height: 50px; }
+  #nextArea button { width: 100%; }
+  .total { text-align: center; font-size: 3.4rem; font-weight: 900; margin: 0; }
+  .card { background: #fff; border: 2px solid var(--navy); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .card small { display: block; color: #55617a; }
+  .pick { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 4px 0 8px; font-weight: 800; font-size: 1.15rem; }
+  .tier { border-radius: 99px; padding: 2px 10px; font-size: .8rem; font-weight: 800; white-space: nowrap; }
+  .t0 { background: #E4E6EA; } .t10 { background: #D9D2C5; } .t30 { background: #CFE8CF; } .t60 { background: #CBE4FF; } .t85 { background: #E6D6FA; } .t100 { background: var(--gold); }
+  summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+  details details { margin-left: 6px; }
+  .names { font-size: .92rem; margin: 4px 0 8px; }
+  #again { margin-top: 16px; width: 100%; }
+  #missed pre { white-space: pre-wrap; }
 </style>
 </head>
 <body>
-<main>
-  <section id="start">
-    <h1>UCSD trivia</h1>
-    <p>7 prompts, 25 seconds each. The rarer your answer, the more points you get.</p>
-    <button id="play">Play</button>
-  </section>
+<section id="start" class="screen">
+  <div class="corner">
+    <button class="icon" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div>
+      <button class="icon" data-open="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="icon" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></button>
+    </div>
+  </div>
+  <h1>TRITILLION</h1>
+  <p class="tagline">7 prompts. 25 seconds each. Rarer answers help you climb higher.</p>
+  <form id="startForm" class="bottom">
+    <input id="name" maxlength="20" autocomplete="nickname" placeholder="Add your name to show up on the leaderboard" aria-label="Your name">
+    <div class="row">
+      <button class="dark grow">START THE CLIMB</button>
+      <button>ENTER</button>
+    </div>
+  </form>
+</section>
 
-  <section id="round" hidden>
-    <small id="progress"></small>
-    <h2 id="prompt"></h2>
+<dialog id="menu"><h2>Menu</h2><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="sound"><h2>Sound</h2><p>Coming soon.</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="settings"><h2>Settings</h2><p>Coming soon.</p><form method="dialog"><button>Close</button></form></dialog>
+
+<section id="round" class="screen" hidden>
+  <div class="top">
+    <div class="track" id="track" role="img"></div>
+    <div class="score"><small>SCORE</small><b id="score">0</b></div>
+  </div>
+  <h2 id="prompt"></h2>
+  <div>
+    <div class="clock">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="ring" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100"/></svg>
+      <b id="seconds">25</b>
+    </div>
     <div class="bar"><div id="fill"></div></div>
-    <form id="form">
-      <input id="guess" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
-      <div class="row">
-        <button id="submit">Submit</button>
-        <button type="button" class="plain" id="skip">Skip</button>
-      </div>
+    <form id="form" class="row">
+      <input id="guess" class="grow" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
+      <button id="submit">CLIMB</button>
     </form>
     <p id="message" aria-live="polite"></p>
-    <button id="next" hidden>Next</button>
-  </section>
+    <div id="nextArea"><button id="next" class="dark" hidden>CONTINUE</button></div>
+  </div>
+</section>
 
-  <section id="end" hidden>
-    <h1 id="total"></h1>
-    <ol id="results"></ol>
-    <div id="missed"></div>
-    <button id="again">Play again</button>
-  </section>
-</main>
+<section id="end" class="screen" hidden>
+  <small id="who" style="text-align:center;font-weight:800"></small>
+  <p class="total" id="total"></p>
+  <div id="results"></div>
+  <div id="missed"></div>
+  <button id="again">PLAY AGAIN</button>
+</section>
+
 <script>
 const GAME = __DATA__;
 __MATCH__
-const SECONDS = 25;
+const SECONDS = 25, SHOWN_PER_TIER = 100;
 const TIERS = { 10: "Raccoon", 30: "Geisel", 60: "Fallen Star", 85: "King Triton", 100: "Sun God" };
 const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
 let round, results, rejected, deadline, ticker, pending;
 
-function show(id) { for (const s of ["start", "round", "end"]) $(s).hidden = s !== id; }
-function newGame() { round = 0; results = []; rejected = []; show("round"); startRound(); }
+function show(id) {
+  for (const s of ["start", "round", "end"]) $(s).hidden = s !== id;
+  window.scrollTo(0, 0);
+}
+const score = () => results.reduce((sum, r) => sum + r.points, 0);
+
+// Progress segments: finished prompts are solid, the current one pulses.
+function drawTrack(done) {
+  $("track").replaceChildren(...GAME.map((_, i) => el("span", undefined, i < done ? "done" : i === done ? "now" : "")));
+  $("track").setAttribute("aria-label", `${done} of ${GAME.length} prompts answered`);
+}
+
+function newGame() { round = 0; results = []; rejected = []; $("score").textContent = 0; show("round"); startRound(); }
 
 function startRound() {
   pending = null;
-  $("progress").textContent = `Prompt ${round + 1} of ${GAME.length}`;
+  drawTrack(round);
   $("prompt").textContent = GAME[round].prompt;
   $("message").textContent = "";
   $("next").hidden = true;
   $("guess").value = "";
-  $("guess").disabled = $("submit").disabled = $("skip").disabled = false;
+  $("guess").disabled = $("submit").disabled = false;
   $("guess").focus();
   deadline = Date.now() + SECONDS * 1000;
   ticker = setInterval(tick, 100);
@@ -80,19 +160,62 @@ function startRound() {
 
 function tick() {
   const left = Math.max(0, deadline - Date.now());
-  $("fill").style.width = `${left / (SECONDS * 10)}%`;
-  if (!left) finish(null, "Time's up.");
+  const percent = left / (SECONDS * 10);
+  $("fill").style.width = `${percent}%`;
+  $("ring").style.strokeDashoffset = 100 - percent;
+  $("seconds").textContent = Math.ceil(left / 1000);
+  if (!left) finish(null);
 }
 
-function finish(answer, lead) {
+function finish(answer) {
   clearInterval(ticker);
   const [name, points] = answer || ["No answer", 0];
-  results.push({ prompt: GAME[round].prompt, name, points });
-  $("message").textContent = answer ? `${name}: ${points} points (${TIERS[points]})` : `${lead} 0 points.`;
-  $("guess").disabled = $("submit").disabled = $("skip").disabled = true;
-  $("next").textContent = round + 1 < GAME.length ? "Next" : "See score";
+  results.push({ question: GAME[round], name, points });
+  drawTrack(round + 1);
+  $("score").textContent = score();
+  $("message").textContent = answer ? `${name}: ${points} points (${TIERS[points]})` : "Time's up. 0 points.";
+  $("guess").disabled = $("submit").disabled = true;
   $("next").hidden = false;
   $("next").focus();
+}
+
+// One drop-down per tier. The names are filled in only when it is opened.
+function tierList(question) {
+  const all = el("details");
+  all.append(el("summary", "See answers by tier"));
+  for (const points of [100, 85, 60, 30, 10]) {
+    const names = question.answers.filter((a) => a[1] === points).map((a) => a[0]).sort((a, b) => a.localeCompare(b));
+    const group = el("details"), body = el("p", undefined, "names");
+    const summary = el("summary");
+    summary.append(el("span", `${TIERS[points]} · ${points}`, `tier t${points}`), ` ${names.length}`);
+    group.append(summary, body);
+    group.addEventListener("toggle", () => {
+      const extra = names.length - SHOWN_PER_TIER;
+      body.textContent = names.slice(0, SHOWN_PER_TIER).join(", ") + (extra > 0 ? `, and ${extra} more` : "") || "None";
+    });
+    all.append(group);
+  }
+  return all;
+}
+
+function showResults() {
+  const name = $("name").value.trim();
+  $("who").textContent = name ? `${name}'s climb` : "Your climb";
+  $("total").textContent = `${score()} / ${GAME.length * 100}`;
+  $("results").replaceChildren(...results.map((r) => {
+    const card = el("div", undefined, "card"), pick = el("div", undefined, "pick");
+    const label = r.points ? `${TIERS[r.points]} · ${r.points}` : "Missed · 0";
+    pick.append(el("span", r.name), el("span", label, `tier t${r.points}`));
+    card.append(el("small", r.question.prompt), pick, tierList(r.question));
+    return card;
+  }));
+  $("missed").replaceChildren();
+  if (rejected.length) {
+    const box = el("details", undefined, "card");
+    box.append(el("summary", "Rejected guesses (send these to the game maker)"), el("pre", rejected.join("\n")));
+    $("missed").append(box);
+  }
+  show("end");
 }
 
 $("form").addEventListener("submit", (event) => {
@@ -117,29 +240,16 @@ $("form").addEventListener("submit", (event) => {
   }
 });
 
-$("skip").addEventListener("click", () => finish(null, "Skipped."));
-$("next").addEventListener("click", () => {
-  if (++round < GAME.length) return startRound();
-  const total = results.reduce((sum, r) => sum + r.points, 0);
-  $("total").textContent = `${total} / ${GAME.length * 100}`;
-  $("results").replaceChildren(...results.map((r) => {
-    const item = document.createElement("li"), note = document.createElement("small");
-    note.textContent = r.prompt;
-    item.append(`${r.name} · ${r.points}`, note);
-    return item;
-  }));
-  $("missed").replaceChildren();
-  if (rejected.length) {
-    const title = document.createElement("p"), list = document.createElement("pre");
-    title.textContent = "Rejected guesses (send these to the game maker):";
-    list.textContent = rejected.join("\n");
-    list.style.whiteSpace = "pre-wrap";
-    $("missed").append(title, list);
-  }
-  show("end");
+$("next").addEventListener("click", () => (++round < GAME.length ? startRound() : showResults()));
+$("startForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  try { localStorage.setItem("tritillion-name", $("name").value.trim()); } catch {}
+  newGame();
 });
-$("play").addEventListener("click", newGame);
 $("again").addEventListener("click", newGame);
+for (const button of document.querySelectorAll("[data-open]"))
+  button.addEventListener("click", () => $(button.dataset.open).showModal());
+try { $("name").value = localStorage.getItem("tritillion-name") || ""; } catch {}
 </script>
 </body>
 </html>
