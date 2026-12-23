@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UCSD trivia</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #182B49; color: #fff; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 32px 16px; }
+  h1 { color: #FFCD00; margin: 0 0 8px; }
+  h2 { margin: 8px 0 16px; font-size: 1.5rem; }
+  [hidden] { display: none !important; }
+  input, button { font: inherit; border-radius: 10px; padding: 12px 16px; border: 0; }
+  input { width: 100%; background: #fff; color: #111; margin-bottom: 10px; }
+  button { background: #FFCD00; color: #182B49; font-weight: 700; cursor: pointer; }
+  button.plain { background: transparent; color: #fff; border: 1px solid #ffffff66; }
+  .bar { height: 8px; background: #ffffff22; border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
+  .bar div { height: 100%; background: #FFCD00; }
+  #message { min-height: 3em; color: #FFE58A; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  ol { padding-left: 20px; } li { margin-bottom: 10px; }
+  small { color: #ffffffaa; display: block; }
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <h1>UCSD trivia</h1>
+    <p>7 prompts, 25 seconds each. The rarer your answer, the more points you get.</p>
+    <button id="play">Play</button>
+  </section>
+
+  <section id="round" hidden>
+    <small id="progress"></small>
+    <h2 id="prompt"></h2>
+    <div class="bar"><div id="fill"></div></div>
+    <form id="form">
+      <input id="guess" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
+      <div class="row">
+        <button id="submit">Submit</button>
+        <button type="button" class="plain" id="skip">Skip</button>
+      </div>
+    </form>
+    <p id="message" aria-live="polite"></p>
+    <button id="next" hidden>Next</button>
+  </section>
+
+  <section id="end" hidden>
+    <h1 id="total"></h1>
+    <ol id="results"></ol>
+    <div id="missed"></div>
+    <button id="again">Play again</button>
+  </section>
+</main>
+<script>
+const GAME = __DATA__;
+__MATCH__
+const SECONDS = 25;
+const TIERS = { 10: "Raccoon", 30: "Geisel", 60: "Fallen Star", 85: "King Triton", 100: "Sun God" };
+const $ = (id) => document.getElementById(id);
+let round, results, rejected, deadline, ticker, pending;
+
+function show(id) { for (const s of ["start", "round", "end"]) $(s).hidden = s !== id; }
+function newGame() { round = 0; results = []; rejected = []; show("round"); startRound(); }
+
+function startRound() {
+  pending = null;
+  $("progress").textContent = `Prompt ${round + 1} of ${GAME.length}`;
+  $("prompt").textContent = GAME[round].prompt;
+  $("message").textContent = "";
+  $("next").hidden = true;
+  $("guess").value = "";
+  $("guess").disabled = $("submit").disabled = $("skip").disabled = false;
+  $("guess").focus();
+  deadline = Date.now() + SECONDS * 1000;
+  ticker = setInterval(tick, 100);
+  tick();
+}
+
+function tick() {
+  const left = Math.max(0, deadline - Date.now());
+  $("fill").style.width = `${left / (SECONDS * 10)}%`;
+  if (!left) finish(null, "Time's up.");
+}
+
+function finish(answer, lead) {
+  clearInterval(ticker);
+  const [name, points] = answer || ["No answer", 0];
+  results.push({ prompt: GAME[round].prompt, name, points });
+  $("message").textContent = answer ? `${name}: ${points} points (${TIERS[points]})` : `${lead} 0 points.`;
+  $("guess").disabled = $("submit").disabled = $("skip").disabled = true;
+  $("next").textContent = round + 1 < GAME.length ? "Next" : "See score";
+  $("next").hidden = false;
+  $("next").focus();
+}
+
+$("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if ($("guess").disabled) return;
+  if (Date.now() >= deadline) return tick();
+  const typed = $("guess").value.trim();
+  if (!typed) return;
+  if (pending && pending.typed === typed) return finish(pending.answer);
+  pending = null;
+  const found = match(GAME[round], typed);
+  if (found.exact) return finish(found.exact);
+  if (found.suggestions?.length === 1) {
+    pending = { typed, answer: found.suggestions[0] };
+    $("message").textContent = `Did you mean ${pending.answer[0]}? Press Enter again to accept.`;
+  } else if (found.suggestions) {
+    $("message").textContent = `Did you mean: ${found.suggestions.map((a) => a[0]).join(", ")}? Type the one you want.`;
+  } else {
+    rejected.push(`${GAME[round].prompt}: ${typed}`);
+    $("message").textContent = `"${typed}" isn't on the list. Try again.`;
+    $("guess").select();
+  }
+});
+
+$("skip").addEventListener("click", () => finish(null, "Skipped."));
+$("next").addEventListener("click", () => {
+  if (++round < GAME.length) return startRound();
+  const total = results.reduce((sum, r) => sum + r.points, 0);
+  $("total").textContent = `${total} / ${GAME.length * 100}`;
+  $("results").replaceChildren(...results.map((r) => {
+    const item = document.createElement("li"), note = document.createElement("small");
+    note.textContent = r.prompt;
+    item.append(`${r.name} · ${r.points}`, note);
+    return item;
+  }));
+  $("missed").replaceChildren();
+  if (rejected.length) {
+    const title = document.createElement("p"), list = document.createElement("pre");
+    title.textContent = "Rejected guesses (send these to the game maker):";
+    list.textContent = rejected.join("\n");
+    list.style.whiteSpace = "pre-wrap";
+    $("missed").append(title, list);
+  }
+  show("end");
+});
+$("play").addEventListener("click", newGame);
+$("again").addEventListener("click", newGame);
+</script>
+</body>
+</html>
