@@ -7,7 +7,7 @@
 <style>
   :root { --navy: #182B49; --gold: #FFCD00; --bg: #F6EBD0; --blue: #1D6FD1; --mid: #2B5C9E; --grey: #C5C9D0; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--navy); font: 17px/1.45 system-ui, sans-serif; }
+  body { margin: 0; background: #7EC8F0; color: var(--navy); font: 17px/1.45 system-ui, sans-serif; }
   [hidden] { display: none !important; }
   .screen { max-width: 560px; margin: 0 auto; padding: 16px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
   button, input { font: inherit; border-radius: 12px; border: 2px solid var(--navy); padding: 12px 16px; }
@@ -30,10 +30,24 @@
   .row .grow { flex: 1; min-width: 0; }
   button.key { cursor: pointer; padding: 0 10px; }
   input::placeholder { color: #9AA1AC; opacity: 1; }
-  dialog { border: 3px solid var(--navy); border-radius: 16px; width: max(33.33vw, 240px); height: max(33.33vh, 240px); padding: 12px; color: var(--navy); text-align: center; }
+  dialog { border: 3px solid var(--navy); border-radius: 16px; width: min(92vw, max(33.33vw, 300px)); height: min(90vh, max(33.33vh, 420px)); padding: 14px; color: var(--navy); text-align: center; }
+  dialog[open] { display: flex; flex-direction: column; gap: 10px; animation: rise .3s ease-out; }
   dialog::backdrop { background: #182B4988; }
-  dialog h2 { margin: 0 0 12px; text-transform: uppercase; }
-  dialog form { position: absolute; bottom: 12px; left: 0; right: 0; }
+  dialog h2 { margin: 0; text-transform: uppercase; }
+  .body { flex: 1; overflow-y: auto; min-height: 0; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .faq { text-align: left; border-bottom: 1px solid #182B4933; padding: 6px 0; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0; font-weight: 800; text-align: left; }
+  .switch { display: flex; flex: none; }
+  .switch button { background: #fff; padding: 6px 12px; border-radius: 0; font-size: .85rem; }
+  .switch button:first-child { border-radius: 10px 0 0 10px; border-right: 0; }
+  .switch button:last-child { border-radius: 0 10px 10px 0; }
+  .switch button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .note { font-size: .85rem; color: #55617a; }
+  .ladder { list-style: none; padding: 0; margin: 8px 0 0; text-align: left; }
+  .ladder li { border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; }
+  .ladder b { display: flex; justify-content: space-between; gap: 8px; text-transform: uppercase; }
+  .ladder span { font-size: .85rem; }
   .top { display: flex; gap: 12px; align-items: flex-start; }
   .track { flex: 1; display: flex; gap: 4px; background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 5px; }
   .track span { flex: 1; height: 12px; border-radius: 4px; background: var(--grey); }
@@ -63,7 +77,7 @@
   .bar div { height: 100%; background: var(--blue); }
   #message { min-height: 3em; text-align: center; font-weight: 600; margin: 10px 0 0; }
   #next { display: block; width: 50%; margin: 0 auto; }
-  .total { text-align: center; font-size: 3.4rem; font-weight: 900; margin: 0; }
+  .total { text-align: center; font-size: 5rem; font-weight: 900; margin: 0; color: var(--gold); -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; }
   .card { background: #fff; border: 2px solid var(--navy); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
   .card small { display: block; color: #55617a; }
   .pick { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 4px 0 8px; font-weight: 800; font-size: 1.15rem; }
@@ -71,12 +85,29 @@
   .t0 { background: #E4E6EA; } .t10 { background: #D9D2C5; } .t30 { background: #CFE8CF; } .t60 { background: #CBE4FF; } .t85 { background: #E6D6FA; } .t100 { background: var(--gold); }
   summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
   details details { margin-left: 6px; }
-  .names { font-size: .92rem; margin: 4px 0 8px; }
+  .names { display: flex; flex-wrap: wrap; gap: 6px; max-height: 260px; overflow-y: auto; margin: 6px 0 10px; font-size: .88rem; }
+  .names span { background: #F1F3F7; border: 1px solid #182B4933; border-radius: 8px; padding: 3px 8px; }
   #again { margin-top: 16px; width: 100%; }
   #missed pre { white-space: pre-wrap; }
+  #guess { padding: 12px 6px; font-size: 16px; }
+  #guess::placeholder { font-size: clamp(12px, 3.45vw, 16px); }
+  #answering { background: #ffffffe6; border-radius: 16px; padding: 10px; }
+  #message:empty { margin: 0; min-height: 0; }
+  #message { min-height: 0; }
+  .controls { display: flex; flex-direction: column; justify-content: flex-end; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; }
+  .tagline { background: #ffffffd9; border-radius: 12px; padding: 8px 12px; }
+  #who { align-self: center; background: #ffffffd9; border-radius: 99px; padding: 2px 14px; }
+  #message:not(:empty) { background: #ffffffe6; border-radius: 10px; padding: 6px 10px; }
+  .panel { background: #ffffffd9; }
+  .example { display: block; font-size: .95rem; font-weight: 600; margin-top: 6px; color: #55617a; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .screen:not([hidden]), .panel:not([hidden]), #answering:not([hidden]) { animation: rise .35s ease-out; }
+  @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none !important; } }
 </style>
 </head>
 <body>
+<canvas id="scene" width="160" height="240" aria-hidden="true"></canvas>
 <section id="start" class="screen">
   <div class="corner">
     <button class="icon" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -93,9 +124,13 @@
   </form>
 </section>
 
-<dialog id="menu"><h2>Menu</h2><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="sound"><h2>Sound</h2><p>Coming soon.</p><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="settings"><h2>Settings</h2><p>Coming soon.</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="menu"><h2>Menu</h2><div class="body"><div class="stack"><button data-sub="faq">FAQ</button><button data-sub="share">SHARE</button><button data-sub="tierlist">TIER LIST</button><button data-sub="connect">CONNECT WITH US</button></div></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="faq"><h2>FAQ</h2><div class="body"><details class="faq"><summary>Template question 1?</summary><p>Template answer 1. Replace this with the real answer.</p></details><details class="faq"><summary>Template question 2?</summary><p>Template answer 2. Replace this with the real answer.</p></details><details class="faq"><summary>Template question 3?</summary><p>Template answer 3. Replace this with the real answer.</p></details><details class="faq"><summary>Template question 4?</summary><p>Template answer 4. Replace this with the real answer.</p></details></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="share"><h2>Share</h2><div class="body"><p>Know a Triton who thinks they know campus?</p><button id="shareButton">SHARE TRITILLION</button><p id="shareNote" aria-live="polite"></p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="tierlist"><h2>Tier list</h2><div class="body"><p class="note">Every correct answer scores. The fewer people who would think of it, the higher you climb.</p><ul class="ladder"></ul></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="connect"><h2>Connect with us</h2><div class="body"><p>Missing an answer, found a bug or think a tier is unfair?</p><p><a href="https://github.com/zasuncion/tritillion/issues" target="_blank" rel="noopener">Tell us on GitHub</a></p><p class="note">Socials coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="sound"><h2>Sound</h2><div class="body"><div class="toggle-row"><span>Background music</span><span class="switch" data-sound="music" role="group" aria-label="Background music"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="toggle-row"><span>Sound FX</span><span class="switch" data-sound="fx" role="group" aria-label="Sound FX"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><p class="note">Sounds are coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="settings"><h2>Settings</h2><div class="body"><p>Coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
 
 <section id="round" class="screen" hidden>
   <div class="top">
@@ -123,7 +158,7 @@
           <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="ring" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100"/></svg>
           <b id="seconds">25</b>
         </div>
-        <input id="guess" class="grow" placeholder="TYPE AN ANSWER…" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
+        <input id="guess" class="grow" placeholder="Type your answer here…" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
         <button id="submit" class="key">Enter</button>
       </form>
       <p id="message" aria-live="polite"></p>
@@ -136,6 +171,7 @@
   <small id="who" style="text-align:center;font-weight:800"></small>
   <p class="total" id="total"></p>
   <div id="results"></div>
+  <div class="card"><b>TIER LIST</b><ul class="ladder"></ul></div>
   <div id="missed"></div>
   <button id="again">PLAY AGAIN</button>
 </section>
@@ -143,8 +179,17 @@
 <script>
 const GAME = __DATA__;
 __MATCH__
-const SECONDS = 25, SHOWN_PER_TIER = 100;
+const SECONDS = 25;
 const TIERS = { 10: "Raccoon", 30: "Geisel", 60: "Fallen Star", 85: "King Triton", 100: "Sun God" };
+const BUFFER_MS = 800; // pause after an answer before CLIMB works
+const URL_TO_SHARE = "https://zasuncion.github.io/tritillion/";
+const LADDER = [
+  [100, "The answer nobody else thought of. Absolutely glowing."],
+  [85, "A deep cut. You have clearly been places."],
+  [60, "A bit off the beaten path, and proud of it."],
+  [30, "Solid and well read. People nod along."],
+  [10, "The first thing you grabbed out of the bin."],
+];
 // One line is picked at random for the tier scored (0 = no answer).
 const QUIPS = {
   0: ["Not even a guess? Geisel is judging you from all eight floors.", "The clock won that one. Rematch?", "Silence. Bold strategy."],
@@ -161,7 +206,7 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let round, results, rejected, deadline, ticker, pending;
+let round, results, rejected, deadline, ticker, pending, unlock;
 
 function show(id) {
   for (const s of ["start", "round", "end"]) $(s).hidden = s !== id;
@@ -177,6 +222,7 @@ function drawTrack(done, active) {
 
 // Swap between the question (with the answer box) and the result card.
 function reveal(answered) {
+  clearTimeout(unlock);
   $("question").hidden = $("answering").hidden = answered;
   $("result").hidden = $("next").hidden = !answered;
 }
@@ -188,7 +234,8 @@ function startRound() {
   reveal(false);
   drawTrack(round, round);
   $("count").textContent = `Prompt ${round + 1} of ${GAME.length}`;
-  $("prompt").textContent = GAME[round].prompt;
+  const [question, example] = GAME[round].prompt.split(" (");
+  $("prompt").replaceChildren(question, ...(example ? [el("span", `(${example}`, "example")] : []));
   $("message").textContent = "";
   $("guess").value = "";
   $("guess").disabled = $("submit").disabled = false;
@@ -224,7 +271,8 @@ function finish(answer) {
   $("quip").textContent = QUIPS[points][Math.floor(Math.random() * QUIPS[points].length)];
   $("guess").disabled = $("submit").disabled = true;
   reveal(true);
-  $("next").focus();
+  $("next").disabled = true;
+  unlock = setTimeout(() => { $("next").disabled = false; $("next").focus(); }, BUFFER_MS);
 }
 
 // One drop-down per tier. The names are filled in only when it is opened.
@@ -233,13 +281,12 @@ function tierList(question) {
   all.append(el("summary", "See answers by tier"));
   for (const points of [100, 85, 60, 30, 10]) {
     const names = question.answers.filter((a) => a[1] === points).map((a) => a[0]).sort((a, b) => a.localeCompare(b));
-    const group = el("details"), body = el("p", undefined, "names");
+    const group = el("details"), body = el("div", undefined, "names");
     const summary = el("summary");
     summary.append(el("span", `${TIERS[points]} · ${points}`, `tier t${points}`), ` ${names.length}`);
     group.append(summary, body);
     group.addEventListener("toggle", () => {
-      const extra = names.length - SHOWN_PER_TIER;
-      body.textContent = names.slice(0, SHOWN_PER_TIER).join(", ") + (extra > 0 ? `, and ${extra} more` : "") || "None";
+      if (group.open && !body.childElementCount) body.append(...names.map((name) => el("span", name)));
     });
     all.append(group);
   }
@@ -249,7 +296,7 @@ function tierList(question) {
 function showResults() {
   const name = $("name").value.trim();
   $("who").textContent = name ? `${name}'s climb` : "Your climb";
-  $("total").textContent = `${score()} / ${GAME.length * 100}`;
+  $("total").textContent = score();
   $("results").replaceChildren(...results.map((r) => {
     const card = el("div", undefined, "card"), pick = el("div", undefined, "pick");
     const label = r.points ? `${TIERS[r.points]} · ${r.points}` : "Missed · 0";
@@ -296,15 +343,90 @@ $("form").addEventListener("submit", (event) => {
   }
 });
 
-// Holding Enter down must not skip past the suggestion.
-$("guess").addEventListener("keydown", (event) => { if (event.repeat && event.key === "Enter") event.preventDefault(); });
 $("next").addEventListener("click", () => (++round < GAME.length ? startRound() : showResults()));
 $("startForm").addEventListener("submit", (event) => {
   event.preventDefault();
   try { localStorage.setItem("tritillion-name", $("name").value.trim()); } catch {}
   newGame();
 });
-$("again").addEventListener("click", newGame);
+$("again").addEventListener("click", () => show("start"));
+// A held Enter key counts once.
+document.addEventListener("keydown", (event) => { if (event.repeat && event.key === "Enter") event.preventDefault(); }, true);
+for (const list of document.querySelectorAll(".ladder"))
+  list.append(...LADDER.map(([points, line]) => {
+    const item = el("li", undefined, `t${points}`), head = el("b");
+    head.append(el("span", TIERS[points]), el("span", `${points} pts`));
+    item.append(head, el("span", line));
+    return item;
+  }));
+
+// Menu pages: closing one brings the menu back.
+for (const button of document.querySelectorAll("[data-sub]")) {
+  const page = $(button.dataset.sub);
+  button.addEventListener("click", () => { $("menu").close(); page.showModal(); });
+  page.addEventListener("close", () => $("menu").showModal());
+}
+$("shareButton").addEventListener("click", async () => {
+  try {
+    if (navigator.share) return await navigator.share({ title: "Tritillion", text: "How high can you climb?", url: URL_TO_SHARE });
+    await navigator.clipboard.writeText(URL_TO_SHARE);
+    $("shareNote").textContent = "Link copied!";
+  } catch (error) {
+    if (error.name !== "AbortError") $("shareNote").textContent = URL_TO_SHARE;
+  }
+});
+
+// Sound choices are remembered now, ready for when the audio is added.
+for (const group of document.querySelectorAll("[data-sound]")) {
+  const key = `tritillion-${group.dataset.sound}`;
+  const set = (on) => {
+    for (const button of group.children) button.setAttribute("aria-pressed", button.dataset.on === on);
+    try { localStorage.setItem(key, on); } catch {}
+  };
+  let saved = "1";
+  try { saved = localStorage.getItem(key) || "1"; } catch {}
+  set(saved);
+  for (const button of group.children) button.addEventListener("click", () => set(button.dataset.on));
+}
+
+// Pixel-art backdrop: sky, sun, clouds, the library, ocean and sand.
+function paint(time) {
+  const canvas = $("scene"), c = canvas.getContext("2d");
+  const w = 160, h = Math.max(120, Math.round(w * innerHeight / innerWidth));
+  if (canvas.height !== h) canvas.height = h;
+  const r = (color, x, y, wide, tall) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), wide, tall); };
+  const shore = Math.round(h * 0.72), sand = Math.round(h * 0.86);
+  ["#5AAEEA", "#6DBCEE", "#84CAF1", "#9DD6F4", "#BCE3F5", "#DCEDEB"].forEach((color, i) => r(color, 0, (i * shore) / 6, w, Math.ceil(shore / 6) + 1));
+  const sunY = Math.round(h * 0.16);
+  r("#FFD84D", 124, sunY, 14, 14); r("#FFD84D", 127, sunY - 3, 8, 20); r("#FFD84D", 121, sunY + 3, 20, 8);
+  for (const [start, level, speed] of [[10, 0.1, 3], [80, 0.27, 2], [140, 0.44, 4]]) {
+    const x = ((start + (time / 1000) * speed) % (w + 40)) - 30, y = h * level;
+    r("#FFFFFF", x, y + 4, 28, 5); r("#FFFFFF", x + 6, y, 14, 5);
+  }
+  // library: stacked floors widest in the upper middle, on slanted legs
+  const base = shore - 2;
+  [22, 36, 48, 40, 28, 18].forEach((wide, i) => {
+    r("#5B6B86", 40 - wide / 2, base - 40 + i * 5, wide, 5);
+    r("#BFE0F5", 40 - wide / 2 + 2, base - 39 + i * 5, wide - 4, 2);
+  });
+  r("#8B93A3", 36, base - 10, 8, 12);
+  for (let i = 0; i < 8; i++) { r("#8B93A3", 24 + i, base - 18 + i * 2, 3, 3); r("#8B93A3", 53 - i, base - 18 + i * 2, 3, 3); }
+  r("#2F86C9", 0, shore, w, sand - shore);
+  for (let row = 0; shore + 3 + row * 6 < sand; row++)
+    for (let x = -20; x < w; x += 20) r("#8FD0F2", x + ((time / 120 + row * 7) % 20), shore + 3 + row * 6, 8, 1);
+  r("#F2D998", 0, sand, w, h - sand);
+  for (let i = 0; i < 90; i++) r("#DDBD72", (i * 47) % w, sand + 3 + ((i * 29) % Math.max(1, h - sand - 4)), 2, 1);
+  // palm tree
+  for (let i = 0; i < 12; i++) r("#8A5A32", 140 + Math.floor(i / 4), sand + 2 - i * 3, 4, 3);
+  const sway = Math.round(Math.sin(time / 900)), top = sand - 34;
+  for (const [dx, dy] of [[-1, 0], [1, 0], [-1, 1], [1, 1], [0, -1]])
+    for (let i = 0; i < 6; i++) r("#2E8B57", 143 + dx * i * 2 + sway, top + dy * i + (dy < 0 ? -i : 0), 5, 3);
+}
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+paint(0);
+if (still) addEventListener("resize", () => paint(0));
+else setInterval(() => paint(performance.now()), 100);
+
 for (const button of document.querySelectorAll("[data-open]"))
   button.addEventListener("click", () => $(button.dataset.open).showModal());
 try { $("name").value = localStorage.getItem("tritillion-name") || ""; } catch {}

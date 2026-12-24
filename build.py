@@ -1,7 +1,7 @@
 import openpyxl, json, re, sys
 
 PROMPTS = {  # tab name (without the checkmark) -> question, in game order
-    "Classes": "Name a UCSD class",
+    "Classes": "Name a class at UCSD (for example: MATH 10A)",
     "Food & Drink": "Name a food or drink spot on campus",
     "Public Art": "Name a public art piece on campus",
     "Student Orgs": "Name a UCSD student org",
