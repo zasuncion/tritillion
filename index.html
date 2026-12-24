@@ -72,7 +72,7 @@
   .ladder span { font-size: .95rem; }
 
   /* playing screen */
-  .top { margin-top: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .top { display: flex; gap: 10px; align-items: center; }
   .track { flex: 1; display: flex; gap: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 5px; }
   .track span { flex: 1; height: 12px; border-radius: 4px; background: var(--grey); }
   .track span.done { background: var(--done); }
@@ -110,6 +110,23 @@
   @keyframes warn { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
   .report { display: block; text-align: center; text-decoration: none; background: var(--gold); color: var(--navy); border: 2px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 6px; }
 
+  /* depth: raised buttons, glowing boxes */
+  button { box-shadow: 0 4px 0 #182B49aa; }
+  button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #182B49aa; }
+  .icon { box-shadow: 0 5px 0 var(--navy), 0 8px 12px #0005; }
+  .switch button, .switch button:active { box-shadow: none; transform: none; }
+  button.key, button.key:active:not(:disabled) { box-shadow: 0 4px 8px #0004; }
+  dialog { box-shadow: 0 0 18px 5px #ffffff59, 0 10px 30px #0006; }
+  dialog::backdrop { background: #070d22b8; }
+  .panel { background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: 0 8px 18px #0004; }
+  #end .card { background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: 0 6px 0 #182B4966, 0 10px 20px #0004; margin-top: 16px; }
+  #missed pre { font: inherit; }
+  #howLink { background: none; border: 0; box-shadow: none; padding: 4px 6px; font-weight: 400; font-size: 1rem; color: #2c3550; text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 6px #fff; align-self: center; }
+  .dark #howLink { color: #c3cbe0; text-shadow: 0 0 4px #000, 0 0 6px #000; }
+  .how { text-align: left; padding-left: 2em; margin: 0 0 8px; font-size: .88rem; line-height: 1.15; }
+  #soundToggle { align-self: center; background: #fff; color: var(--navy); border: 2px solid var(--navy); border-radius: 99px; padding: 6px 22px; font-size: 1.4rem; text-transform: uppercase; }
+  .scoreRow { display: flex; justify-content: flex-end; margin-top: 10px; }
+
   /* end screen */
   #who { align-self: center; background: var(--surface); border-radius: 99px; padding: 2px 14px; font-weight: 800; }
   .total { text-align: center; font: 400 3.6rem/1.2 "Pixel Title", monospace; margin: 18px 0 8px; color: var(--gold); text-shadow: -4px 0 var(--navy), 4px 0 var(--navy), 0 -4px var(--navy), 0 4px var(--navy), -4px -4px var(--navy), 4px -4px var(--navy), -4px 4px var(--navy), 4px 4px var(--navy); }
@@ -125,7 +142,7 @@
   #chart text.youLabel { fill: var(--red); font-size: 15px; }
   .pick { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 4px 0 8px; font-weight: 800; font-size: 1.15rem; }
   .tier { border-radius: 99px; padding: 2px 10px; font-size: .8rem; font-weight: 800; white-space: nowrap; color: var(--navy); }
-  .t0 { background: #E4E6EA; } .t10 { background: #D9D2C5; } .t30 { background: #CFE8CF; } .t60 { background: #CBE4FF; } .t85 { background: #E6D6FA; } .t100 { background: var(--gold); }
+  .t0 { background: #C3C9D5; } .t10 { background: #D2B48C; } .t30 { background: #8FD68F; } .t60 { background: #7FBCFF; } .t85 { background: #C39BF5; } .t100 { background: var(--gold); }
   summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
   details details { margin-left: 6px; }
   .names { display: flex; flex-wrap: wrap; gap: 6px; max-height: 260px; overflow-y: auto; margin: 6px 0 10px; font-size: .88rem; }
@@ -146,7 +163,7 @@
     .stage { margin-top: auto; margin-bottom: auto; }
     .panel { padding: 32px; }
     .panel h2 { font-size: 2.4rem; }
-    .top { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
+    .top .track { max-width: 640px; margin: 0 auto; }
     .track span { height: 14px; }
     #guess::placeholder { font-size: 19px; }
     #end:not([hidden]) { display: grid; max-width: 1200px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 28px; align-content: start; align-items: start;
@@ -164,11 +181,12 @@
   <div class="corner">
     <button class="icon" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div>
+      <button id="howLink" data-open="how">How To Play</button>
       <button class="icon" data-open="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
       <button class="icon" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></button>
     </div>
   </div>
-  <svg id="trident" viewBox="-1 -1 15 17" aria-hidden="true"><g stroke="#0E2A3A" stroke-width=".7"><rect x="6" y="0" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="1" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="2" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="2" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="12" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="12" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="3" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="10" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="4" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="8" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="9" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="9" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="10" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="11" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="12" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="13" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="14" width="1" height="1" fill="#1FA5A0"/></g><g><rect x="6" y="0" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="1" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="2" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="2" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="12" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="12" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="3" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="10" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="4" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="8" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="9" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="9" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="10" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="11" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="12" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="13" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="14" width="1" height="1" fill="#1FA5A0"/></g></svg>
+  <svg id="trident" viewBox="-1 -1 15 17" aria-hidden="true"><g stroke="#182B49" stroke-width=".7"><rect x="6" y="0" width="1" height="1" fill="#182B49"/><rect x="5" y="1" width="1" height="1" fill="#182B49"/><rect x="6" y="1" width="1" height="1" fill="#FFCD00"/><rect x="7" y="1" width="1" height="1" fill="#182B49"/><rect x="1" y="2" width="1" height="1" fill="#182B49"/><rect x="4" y="2" width="1" height="1" fill="#182B49"/><rect x="5" y="2" width="1" height="1" fill="#182B49"/><rect x="6" y="2" width="1" height="1" fill="#FFCD00"/><rect x="7" y="2" width="1" height="1" fill="#182B49"/><rect x="8" y="2" width="1" height="1" fill="#182B49"/><rect x="11" y="2" width="1" height="1" fill="#182B49"/><rect x="0" y="3" width="1" height="1" fill="#182B49"/><rect x="1" y="3" width="1" height="1" fill="#FFCD00"/><rect x="2" y="3" width="1" height="1" fill="#182B49"/><rect x="6" y="3" width="1" height="1" fill="#FFCD00"/><rect x="10" y="3" width="1" height="1" fill="#182B49"/><rect x="11" y="3" width="1" height="1" fill="#FFCD00"/><rect x="12" y="3" width="1" height="1" fill="#182B49"/><rect x="0" y="4" width="1" height="1" fill="#182B49"/><rect x="1" y="4" width="1" height="1" fill="#182B49"/><rect x="2" y="4" width="1" height="1" fill="#FFCD00"/><rect x="6" y="4" width="1" height="1" fill="#FFCD00"/><rect x="10" y="4" width="1" height="1" fill="#FFCD00"/><rect x="11" y="4" width="1" height="1" fill="#182B49"/><rect x="12" y="4" width="1" height="1" fill="#182B49"/><rect x="1" y="5" width="1" height="1" fill="#182B49"/><rect x="2" y="5" width="1" height="1" fill="#FFCD00"/><rect x="6" y="5" width="1" height="1" fill="#FFCD00"/><rect x="10" y="5" width="1" height="1" fill="#FFCD00"/><rect x="11" y="5" width="1" height="1" fill="#182B49"/><rect x="1" y="6" width="1" height="1" fill="#182B49"/><rect x="2" y="6" width="1" height="1" fill="#FFCD00"/><rect x="6" y="6" width="1" height="1" fill="#FFCD00"/><rect x="10" y="6" width="1" height="1" fill="#FFCD00"/><rect x="11" y="6" width="1" height="1" fill="#182B49"/><rect x="1" y="7" width="1" height="1" fill="#182B49"/><rect x="2" y="7" width="1" height="1" fill="#FFCD00"/><rect x="3" y="7" width="1" height="1" fill="#182B49"/><rect x="6" y="7" width="1" height="1" fill="#FFCD00"/><rect x="9" y="7" width="1" height="1" fill="#182B49"/><rect x="10" y="7" width="1" height="1" fill="#FFCD00"/><rect x="11" y="7" width="1" height="1" fill="#182B49"/><rect x="2" y="8" width="1" height="1" fill="#182B49"/><rect x="3" y="8" width="1" height="1" fill="#FFCD00"/><rect x="4" y="8" width="1" height="1" fill="#FFCD00"/><rect x="5" y="8" width="1" height="1" fill="#FFCD00"/><rect x="6" y="8" width="1" height="1" fill="#FFCD00"/><rect x="7" y="8" width="1" height="1" fill="#FFCD00"/><rect x="8" y="8" width="1" height="1" fill="#FFCD00"/><rect x="9" y="8" width="1" height="1" fill="#FFCD00"/><rect x="10" y="8" width="1" height="1" fill="#182B49"/><rect x="3" y="9" width="1" height="1" fill="#182B49"/><rect x="4" y="9" width="1" height="1" fill="#182B49"/><rect x="5" y="9" width="1" height="1" fill="#182B49"/><rect x="6" y="9" width="1" height="1" fill="#FFCD00"/><rect x="7" y="9" width="1" height="1" fill="#182B49"/><rect x="8" y="9" width="1" height="1" fill="#182B49"/><rect x="9" y="9" width="1" height="1" fill="#182B49"/><rect x="5" y="10" width="1" height="1" fill="#182B49"/><rect x="6" y="10" width="1" height="1" fill="#FFCD00"/><rect x="7" y="10" width="1" height="1" fill="#182B49"/><rect x="6" y="11" width="1" height="1" fill="#FFCD00"/><rect x="6" y="12" width="1" height="1" fill="#FFCD00"/><rect x="5" y="13" width="1" height="1" fill="#182B49"/><rect x="6" y="13" width="1" height="1" fill="#FFCD00"/><rect x="7" y="13" width="1" height="1" fill="#182B49"/><rect x="6" y="14" width="1" height="1" fill="#182B49"/></g><g><rect x="6" y="0" width="1" height="1" fill="#182B49"/><rect x="5" y="1" width="1" height="1" fill="#182B49"/><rect x="6" y="1" width="1" height="1" fill="#FFCD00"/><rect x="7" y="1" width="1" height="1" fill="#182B49"/><rect x="1" y="2" width="1" height="1" fill="#182B49"/><rect x="4" y="2" width="1" height="1" fill="#182B49"/><rect x="5" y="2" width="1" height="1" fill="#182B49"/><rect x="6" y="2" width="1" height="1" fill="#FFCD00"/><rect x="7" y="2" width="1" height="1" fill="#182B49"/><rect x="8" y="2" width="1" height="1" fill="#182B49"/><rect x="11" y="2" width="1" height="1" fill="#182B49"/><rect x="0" y="3" width="1" height="1" fill="#182B49"/><rect x="1" y="3" width="1" height="1" fill="#FFCD00"/><rect x="2" y="3" width="1" height="1" fill="#182B49"/><rect x="6" y="3" width="1" height="1" fill="#FFCD00"/><rect x="10" y="3" width="1" height="1" fill="#182B49"/><rect x="11" y="3" width="1" height="1" fill="#FFCD00"/><rect x="12" y="3" width="1" height="1" fill="#182B49"/><rect x="0" y="4" width="1" height="1" fill="#182B49"/><rect x="1" y="4" width="1" height="1" fill="#182B49"/><rect x="2" y="4" width="1" height="1" fill="#FFCD00"/><rect x="6" y="4" width="1" height="1" fill="#FFCD00"/><rect x="10" y="4" width="1" height="1" fill="#FFCD00"/><rect x="11" y="4" width="1" height="1" fill="#182B49"/><rect x="12" y="4" width="1" height="1" fill="#182B49"/><rect x="1" y="5" width="1" height="1" fill="#182B49"/><rect x="2" y="5" width="1" height="1" fill="#FFCD00"/><rect x="6" y="5" width="1" height="1" fill="#FFCD00"/><rect x="10" y="5" width="1" height="1" fill="#FFCD00"/><rect x="11" y="5" width="1" height="1" fill="#182B49"/><rect x="1" y="6" width="1" height="1" fill="#182B49"/><rect x="2" y="6" width="1" height="1" fill="#FFCD00"/><rect x="6" y="6" width="1" height="1" fill="#FFCD00"/><rect x="10" y="6" width="1" height="1" fill="#FFCD00"/><rect x="11" y="6" width="1" height="1" fill="#182B49"/><rect x="1" y="7" width="1" height="1" fill="#182B49"/><rect x="2" y="7" width="1" height="1" fill="#FFCD00"/><rect x="3" y="7" width="1" height="1" fill="#182B49"/><rect x="6" y="7" width="1" height="1" fill="#FFCD00"/><rect x="9" y="7" width="1" height="1" fill="#182B49"/><rect x="10" y="7" width="1" height="1" fill="#FFCD00"/><rect x="11" y="7" width="1" height="1" fill="#182B49"/><rect x="2" y="8" width="1" height="1" fill="#182B49"/><rect x="3" y="8" width="1" height="1" fill="#FFCD00"/><rect x="4" y="8" width="1" height="1" fill="#FFCD00"/><rect x="5" y="8" width="1" height="1" fill="#FFCD00"/><rect x="6" y="8" width="1" height="1" fill="#FFCD00"/><rect x="7" y="8" width="1" height="1" fill="#FFCD00"/><rect x="8" y="8" width="1" height="1" fill="#FFCD00"/><rect x="9" y="8" width="1" height="1" fill="#FFCD00"/><rect x="10" y="8" width="1" height="1" fill="#182B49"/><rect x="3" y="9" width="1" height="1" fill="#182B49"/><rect x="4" y="9" width="1" height="1" fill="#182B49"/><rect x="5" y="9" width="1" height="1" fill="#182B49"/><rect x="6" y="9" width="1" height="1" fill="#FFCD00"/><rect x="7" y="9" width="1" height="1" fill="#182B49"/><rect x="8" y="9" width="1" height="1" fill="#182B49"/><rect x="9" y="9" width="1" height="1" fill="#182B49"/><rect x="5" y="10" width="1" height="1" fill="#182B49"/><rect x="6" y="10" width="1" height="1" fill="#FFCD00"/><rect x="7" y="10" width="1" height="1" fill="#182B49"/><rect x="6" y="11" width="1" height="1" fill="#FFCD00"/><rect x="6" y="12" width="1" height="1" fill="#FFCD00"/><rect x="5" y="13" width="1" height="1" fill="#182B49"/><rect x="6" y="13" width="1" height="1" fill="#FFCD00"/><rect x="7" y="13" width="1" height="1" fill="#182B49"/><rect x="6" y="14" width="1" height="1" fill="#182B49"/></g></svg>
   <h1 aria-label="Tritillion"><span aria-hidden="true" style="animation-delay:-3.0s">T</span><span aria-hidden="true" style="animation-delay:-2.7s">R</span><span aria-hidden="true" style="animation-delay:-2.4s">I</span><span aria-hidden="true" style="animation-delay:-2.1s">T</span><span aria-hidden="true" style="animation-delay:-1.8s">I</span><span aria-hidden="true" style="animation-delay:-1.5s">L</span><span aria-hidden="true" style="animation-delay:-1.2s">L</span><span aria-hidden="true" style="animation-delay:-0.9s">I</span><span aria-hidden="true" style="animation-delay:-0.6s">O</span><span aria-hidden="true" style="animation-delay:-0.3s">N</span></h1>
   <p class="tagline">7 prompts. 25 seconds each. Rarer answers help you climb higher.</p>
   <form id="startForm" class="bottom">
@@ -177,25 +195,23 @@
   </form>
 </section>
 
-<dialog id="menu"><h2>Menu</h2><div class="body"><div class="stack"><button data-sub="faq">FAQ</button><button data-sub="share">SHARE</button><button data-sub="tierlist">TIER LIST</button><button data-sub="connect">CONNECT WITH US</button></div></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="menu"><h2>Menu</h2><div class="body"><div class="stack"><button data-sub="faq">FAQ</button><button data-sub="share">SHARE</button><button data-sub="tierlist">TIER LIST</button><button data-sub="suggest">SUGGEST A QUESTION</button><button data-sub="connect">CONNECT WITH US</button></div></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="faq"><h2>FAQ</h2><div class="body"><details class="faq"><summary>What is Tritillion?</summary><p>Tritillion is Krillion for UC San Diego. Krillion is a word game where you answer open-ended prompts, and the less obvious your correct answer is, the more points it earns. Tritillion does that with campus life: 7 prompts, 25 seconds each.</p></details><details class="faq"><summary>I found a bug or my answer didn’t work. Where can I report it?</summary><p><a href="https://github.com/zasuncion/tritillion/issues" target="_blank" rel="noopener">Tell us on GitHub</a>. Include the prompt and exactly what you typed. You’ll need a free GitHub account.</p></details><details class="faq"><summary>How are answers chosen and rarity decided?</summary><p>Answer lists are gathered from public sources, such as UCSD’s catalog, dining, student org, major and classroom pages, the Stuart Collection and Wikipedia’s Sun God Festival page. Rarity is decided by the game’s creator, with class tiers based on how many students enrolled.</p></details><details class="faq"><summary>Does Tritillion work on mobile?</summary><p>Yes.</p></details></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="how"><h2>How to play</h2><div class="body"><ol class="how"><li>You get 7 prompts, with 25 seconds each.</li><li>Type an answer and press Enter.</li><li>The rarer your correct answer, the more points it earns.</li><li>Made a typo? We may ask “Did you mean…?” Press Enter to fix it, then Enter again to submit.</li><li>Not on the list? Try another before time runs out.</li></ol><b>TIER LIST</b><ul class="ladder"></ul></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="suggest"><h2>Suggest a question</h2><div class="body"><p>Got an idea for a prompt?</p><p><a href="https://github.com/zasuncion/tritillion/issues/new?title=Question%20suggestion" target="_blank" rel="noopener">Suggest it on GitHub</a></p></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="share"><h2>Share</h2><div class="body"><p>Know a Triton who thinks they know campus?</p><button id="shareButton">SHARE TRITILLION</button><p id="shareNote" aria-live="polite"></p></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="tierlist"><h2>Tier list</h2><div class="body"><p class="note">Every correct answer scores. The fewer people who would think of it, the higher you climb.</p><ul class="ladder"></ul></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="connect"><h2>Connect with us</h2><div class="body"><p class="credit"><a href="https://www.linkedin.com/in/zinadine-asuncion/" target="_blank" rel="noopener">Zed</a><br><span class="note">Creator: concept, answer lists, tiers and design</span></p><p class="credit"><a href="https://www.linkedin.com/in/christopher-zhen-78617530a/" target="_blank" rel="noopener">Chris</a><br><span class="note">Sound design</span></p></div><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="sound"><h2>Sound</h2><div class="body"><label class="slider">Background music<output></output><input type="range" min="0" max="100" data-volume="music"></label><label class="slider">Sound FX<output></output><input type="range" min="0" max="100" data-volume="fx"></label><p class="note">Sounds are coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="sound"><button type="button" id="soundToggle" aria-pressed="true">Sound On</button><div class="body"><label class="slider">Background music<output></output><input type="range" min="0" max="100" data-volume="music"></label><label class="slider">Sound FX<output></output><input type="range" min="0" max="100" data-volume="fx"></label><p class="note">Sounds are coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="settings"><h2>Settings</h2><div class="body"><div class="setting"><span><b>Answer corrections</b><small>Preview corrected answers before scoring. Off accepts them immediately.</small></span><span class="switch" data-setting="corrections" role="group" aria-label="Answer corrections"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="setting"><span><b>Clear refused entries</b><small>Empty the answer box after a failed attempt.</small></span><span class="switch" data-setting="clear" role="group" aria-label="Clear refused entries"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="setting"><span><b>Dark mode</b><small>Toggle night mode.</small></span><span class="switch" data-setting="dark" role="group" aria-label="Dark mode"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div></div><form method="dialog"><button>Close</button></form></dialog>
 
 <section id="round" class="screen" hidden>
-  <div class="corner">
-    <button class="icon" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div>
-      <button class="icon" data-open="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
-    </div>
-  </div>
   <div class="top">
+    <button class="icon" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="track" id="track" role="img"></div>
-    <div class="score"><small>SCORE</small><b id="score">0</b></div>
+    <button class="icon" data-open="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
   </div>
+  <div class="scoreRow"><div class="score"><small>SCORE</small><b id="score">0</b></div></div>
   <div class="stage">
     <div class="panel" id="question">
       <span id="count"></span>
@@ -556,14 +572,31 @@ for (const group of document.querySelectorAll("[data-setting]")) {
 }
 applyTheme();
 
-// Volume sliders are saved now, ready for when the audio is added.
-for (const slider of document.querySelectorAll("[data-volume]")) {
-  const key = `${slider.dataset.volume}-volume`, label = slider.parentElement.querySelector("output");
-  slider.value = load(key, "70");
-  const draw = () => { label.textContent = `${slider.value}%`; };
-  slider.addEventListener("input", () => { save(key, slider.value); draw(); });
-  draw();
+// Volume sliders and the Sound On / Off button, ready for when audio is added.
+const sliders = [...document.querySelectorAll("[data-volume]")];
+const volumeKey = (slider) => `${slider.dataset.volume}-volume`;
+function drawSound() {
+  const on = sliders.some((s) => Number(s.value) > 0);
+  $("soundToggle").textContent = on ? "Sound On" : "Sound Off";
+  $("soundToggle").setAttribute("aria-pressed", on);
+  for (const s of sliders) s.parentElement.querySelector("output").textContent = `${s.value}%`;
 }
+for (const slider of sliders) {
+  slider.value = load(volumeKey(slider), "70");
+  slider.addEventListener("input", () => { save(volumeKey(slider), slider.value); drawSound(); });
+}
+$("soundToggle").addEventListener("click", () => {
+  const on = sliders.some((s) => Number(s.value) > 0);
+  if (on) save("volume-before-off", sliders.map((s) => s.value).join());
+  const before = load("volume-before-off", "70,70").split(",");
+  sliders.forEach((s, i) => { s.value = on ? 0 : before[i]; save(volumeKey(s), s.value); });
+  drawSound();
+});
+drawSound();
+
+// Drop-downs start closed again the next time a box is opened.
+for (const dialog of document.querySelectorAll("dialog"))
+  dialog.addEventListener("close", () => { for (const item of dialog.querySelectorAll("details")) item.open = false; });
 
 // The backdrop keeps its full size when a phone keyboard shrinks the window.
 const touch = matchMedia("(pointer: coarse)").matches;
@@ -577,69 +610,132 @@ function viewport() {
   return [viewW, viewH];
 }
 
-// Pixel-art backdrop: sky, sun or moon, the library, ocean and sand.
-function paint(time) {
-  const canvas = $("scene"), c = canvas.getContext("2d"), night = settings.dark;
-  const [vw, vh] = viewport();
-  const w = vw > vh ? 320 : 160, h = Math.max(100, Math.round(w * vh / vw));
-  if (canvas.width !== w) canvas.width = w;
-  if (canvas.height !== h) canvas.height = h;
-  const r = (color, x, y, wide, tall) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), wide, tall); };
-  const shore = Math.round(h * 0.62), sand = Math.round(h * 0.74);
-  const sky = night ? ["#0B1430", "#101B3C", "#152348", "#1B2C55", "#233662", "#2D426E"] : ["#5AAEEA", "#6DBCEE", "#84CAF1", "#9DD6F4", "#BCE3F5", "#DCEDEB"];
-  sky.forEach((color, i) => r(color, 0, (i * shore) / 6, w, Math.ceil(shore / 6) + 1));
-  const sunX = w - 36, sunY = Math.round(h * 0.16);
-  if (night) {
-    for (let i = 0; i < 45; i++) if ((i + Math.floor(time / 700)) % 9) r("#E8EEFF", (i * 53) % w, (i * 31) % Math.round(shore * 0.8), 1, 1);
-    r("#EEF1FF", sunX, sunY, 14, 14); r("#EEF1FF", sunX + 3, sunY - 3, 8, 20); r("#EEF1FF", sunX - 3, sunY + 3, 20, 8);
-    const behind = sky[Math.min(5, Math.floor((sunY / shore) * 6))]; // bite out a crescent
-    r(behind, sunX + 6, sunY - 3, 12, 14); r(behind, sunX + 3, sunY, 6, 8);
-  } else {
-    r("#FFD84D", sunX, sunY, 14, 14); r("#FFD84D", sunX + 3, sunY - 3, 8, 20); r("#FFD84D", sunX - 3, sunY + 3, 20, 8);
-  }
-  for (const [start, level, speed] of [[10, 0.1, 3], [80, 0.27, 2], [140, 0.44, 4]]) {
-    const x = ((start + (time / 1000) * speed) % (w + 40)) - 30, y = h * level, color = night ? "#34456E" : "#FFFFFF";
-    r(color, x, y + 4, 28, 5); r(color, x + 6, y, 14, 5);
-  }
-  // library: stacked floors widest in the upper middle, on slanted legs
-  const base = shore - 2;
-  [22, 36, 48, 40, 28, 18].forEach((wide, i) => {
-    r(night ? "#35415C" : "#5B6B86", 40 - wide / 2, base - 40 + i * 5, wide, 5);
-    r(night ? "#FFD97A" : "#BFE0F5", 40 - wide / 2 + 2, base - 39 + i * 5, wide - 4, 2);
+// Pixel-art backdrop. Things that never move are drawn once and reused.
+const scenery = document.createElement("canvas");
+let sceneryKey = "";
+const pen = (c) => (color, x, y, wide, tall) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), Math.round(wide), Math.round(tall)); };
+const disc = (r, color, cx, cy, radius) => { for (let y = -radius; y <= radius; y++) { const half = Math.round(Math.sqrt(radius * radius - y * y)); r(color, cx - half, cy + y, half * 2 + 1, 1); } };
+
+function paintScenery(w, h, shore, sand, night) {
+  scenery.width = w;
+  scenery.height = h;
+  const c = scenery.getContext("2d"), r = pen(c);
+  const sky = night ? ["#090F28", "#0D1533", "#111C3E", "#172449", "#1D2D56", "#253864", "#2E4472", "#38517F"]
+                    : ["#4E9FE0", "#5DAEE8", "#6DBCEE", "#81C9F1", "#95D3F3", "#ADDDF5", "#C5E7F4", "#DDEEE9"];
+  const band = shore / sky.length;
+  sky.forEach((color, i) => {
+    r(color, 0, i * band, w, band + 1);
+    if (i) for (let x = 0; x < w; x += 2) { r(color, x, i * band - 1, 1, 1); r(color, x + 1, i * band - 3, 1, 1); } // soft blend
   });
-  const concrete = night ? "#505A70" : "#8B93A3";
-  r(concrete, 36, base - 10, 8, 12);
-  for (let i = 0; i < 8; i++) { r(concrete, 24 + i, base - 18 + i * 2, 3, 3); r(concrete, 53 - i, base - 18 + i * 2, 3, 3); }
-  r(night ? "#14305C" : "#2F86C9", 0, shore, w, sand - shore);
-  for (let row = 0; shore + 3 + row * 6 < sand; row++)
-    for (let x = -20; x < w; x += 20) r(night ? "#3E659C" : "#8FD0F2", x + ((time / 120 + row * 7) % 20), shore + 3 + row * 6, 8, 1);
-  if (!night) { // a dolphin leaping across the water
-    const x = ((time / 45) % (w + 60)) - 30, jump = Math.sin((time / 45) / 18), y = shore + 9 - Math.max(0, jump) * 16;
-    if (jump > -0.15) {
-      const body = "#5D7E9E";
-      r(body, x + 4, y, 12, 5); r(body, x + 7, y - 2, 7, 2); r(body, x + 8, y - 4, 3, 2); // back and fin
-      r(body, x + 16, y + 1, 4, 3); r(body, x + 20, y + 2, 3, 1); // head and nose
-      r(body, x + 1, y + 2, 3, 2); r(body, x - 1, y, 2, 3); r(body, x - 1, y + 4, 2, 2); // tail
-      r("#D6E6F2", x + 7, y + 4, 10, 1); r("#10202E", x + 17, y + 2, 1, 1);
-    } else r("#D6F0FF", x + 6, shore + 8, 8, 1);
+  const sunX = w - 52, sunY = Math.round(h * 0.17);
+  if (night) {
+    disc(r, "#3B4A78", sunX, sunY, 15); disc(r, "#EEF1FF", sunX, sunY, 12);
+    disc(r, "#C9D0EC", sunX - 4, sunY + 3, 3); disc(r, "#C9D0EC", sunX + 5, sunY - 4, 2); disc(r, "#C9D0EC", sunX + 3, sunY + 6, 1);
+  } else {
+    disc(r, "#FFEFA8", sunX, sunY, 16); disc(r, "#FFD84D", sunX, sunY, 12); disc(r, "#FFE680", sunX - 3, sunY - 3, 5);
   }
+  // distant bluffs along the coast
+  for (let x = 0; x < w; x++) {
+    const top = shore - 10 - Math.round(7 * Math.sin(x / 37) + 4 * Math.sin(x / 11));
+    r(night ? "#1B2B47" : "#8FB7A4", x, top, 1, shore - top);
+    r(night ? "#243759" : "#A8C9B2", x, top, 1, 2);
+  }
+  // library: glass floors widest in the upper middle, on slanted concrete legs
+  const mid = w > 300 ? 52 : 76, base = shore - 3, top = base - 78;
+  const concrete = night ? "#5A647C" : "#9AA2B2", shade = night ? "#39435C" : "#6C7690";
+  [[46, 9], [70, 10], [94, 11], [78, 10], [56, 9], [36, 8]].reduce((y, [wide, tall]) => {
+    r(concrete, mid - wide / 2, y, wide, 3); r(shade, mid - wide / 2, y + 2, wide, 1);
+    for (let x = mid - wide / 2 + 3; x < mid + wide / 2 - 4; x += 6) {
+      r(night ? "#FFD97A" : "#A9D8F2", x, y + 3, 5, tall - 3);
+      r(night ? "#FFF0BD" : "#DDF2FF", x, y + 3, 2, 2);
+    }
+    for (let x = mid - wide / 2 + 2; x <= mid + wide / 2 - 3; x += 6) r(shade, x, y + 3, 1, tall - 3);
+    return y + tall;
+  }, top);
+  r(concrete, mid - 8, base - 21, 16, 22); r(shade, mid + 3, base - 21, 5, 22);
+  for (let i = 0; i < 18; i++) { r(concrete, mid - 33 + i, base - 36 + i * 2, 4, 3); r(concrete, mid + 29 - i, base - 36 + i * 2, 4, 3); }
+  for (let x = mid - 52; x < mid + 55; x += 9) disc(r, night ? "#173826" : "#3F8F5E", x, base + 1, 4 + (x % 3));
+  // sea and beach
+  (night ? ["#122A52", "#14305C", "#173766"] : ["#2673B8", "#2F86C9", "#3D9AD6"]).forEach((color, i) => r(color, 0, shore + (i * (sand - shore)) / 3, w, (sand - shore) / 3 + 1));
   r(night ? "#6E6552" : "#F2D998", 0, sand, w, h - sand);
-  for (let i = 0; i < 90; i++) r(night ? "#57503F" : "#DDBD72", (i * 47) % w, sand + 3 + ((i * 29) % Math.max(1, h - sand - 4)), 2, 1);
-  // palm tree
-  const palm = w - 20;
-  for (let i = 0; i < 12; i++) r(night ? "#4A3526" : "#8A5A32", palm + Math.floor(i / 4), sand + 2 - i * 3, 4, 3);
-  const sway = Math.round(Math.sin(time / 900)), crown = sand - 34;
-  for (const [dx, dy] of [[-1, 0], [1, 0], [-1, 1], [1, 1], [0, -1]])
-    for (let i = 0; i < 6; i++) r(night ? "#1F5138" : "#2E8B57", palm + 3 + dx * i * 2 + sway, crown + dy * i + (dy < 0 ? -i : 0), 5, 3);
+  r(night ? "#544E41" : "#D9BC78", 0, sand, w, 4);
+  for (let i = 0; i < 700; i++) r(i % 3 ? (night ? "#57503F" : "#DDBD72") : (night ? "#857B66" : "#FCEBB8"), (i * 97) % w, sand + 6 + ((i * 61) % Math.max(1, h - sand - 6)), 1, 1);
+  for (let i = 0; i < 9; i++) { // shells and starfish
+    const x = (i * 131 + 40) % w, y = sand + 14 + ((i * 47) % Math.max(1, h - sand - 24));
+    if (i % 3) { r("#FFF4E6", x, y, 4, 2); r("#FFF4E6", x + 1, y - 1, 2, 1); r("#E8B7A0", x + 1, y + 1, 2, 1); }
+    else { r("#E8825A", x, y, 7, 1); r("#E8825A", x + 3, y - 3, 1, 7); r("#E8825A", x + 2, y - 1, 3, 3); r("#F6A983", x + 3, y, 1, 1); }
+  }
+}
+
+function paint(time) {
+  const canvas = $("scene"), c = canvas.getContext("2d"), r = pen(c), night = settings.dark;
+  const [vw, vh] = viewport();
+  const w = vw > vh ? 480 : 240, h = Math.max(150, Math.round(w * vh / vw));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const shore = Math.round(h * 0.62), sand = Math.round(h * 0.74);
+  if (sceneryKey !== `${w},${h},${night}`) { paintScenery(w, h, shore, sand, night); sceneryKey = `${w},${h},${night}`; }
+  c.drawImage(scenery, 0, 0);
+
+  if (night) for (let i = 0; i < 90; i++) {
+    const x = (i * 79) % w, y = (i * 47) % Math.round(shore * 0.72);
+    if ((i + Math.floor(time / 600)) % 11) r(i % 5 ? "#C9D4FF" : "#FFFFFF", x, y, 1, 1);
+    if (!(i % 17)) { r("#8FA0D8", x - 1, y, 3, 1); r("#8FA0D8", x, y - 1, 1, 3); }
+  }
+  const cloud = night ? ["#2C3D66", "#3A4D7A"] : ["#DCEFFA", "#FFFFFF"];
+  for (const [start, level, speed, size] of [[20, 0.09, 4, 1], [150, 0.24, 3, 0.8], [300, 0.4, 5, 0.65], [400, 0.16, 2, 0.55]]) {
+    const x = ((start + (time / 1000) * speed) % (w + 90)) - 45, y = h * level;
+    for (const [dy, color] of [[2, cloud[0]], [0, cloud[1]]]) {
+      disc(r, color, x, y + dy, Math.round(7 * size)); disc(r, color, x + 11 * size, y - 4 * size + dy, Math.round(10 * size)); disc(r, color, x + 23 * size, y + dy, Math.round(8 * size));
+      r(color, x, y + dy, 23 * size, 7 * size + 1);
+    }
+  }
+  if (!night) for (let i = 0; i < 4; i++) { // gulls
+    const x = ((i * 130 + time / 45) % (w + 40)) - 20, y = h * 0.3 + i * 9 + Math.sin(time / 500 + i) * 3, flap = Math.floor(time / 300 + i) % 2;
+    r("#33415C", x, y + flap * 2, 3, 1); r("#33415C", x + 3, y + 1, 2, 1); r("#33415C", x + 5, y + flap * 2, 3, 1);
+  }
+  // sailboat, ripples, glints and surf
+  const boat = w - ((time / 250) % (w + 40)), deck = shore + 8 + Math.round(Math.sin(time / 600));
+  for (let i = 0; i < 12; i++) r(night ? "#AEB8D6" : "#FFFFFF", boat + 7 - i / 2, deck - 14 + i, i / 2 + 1, 1);
+  for (let i = 0; i < 9; i++) r("#FF8A5C", boat + 10, deck - 11 + i, i / 2 + 1, 1);
+  r("#7A4B30", boat, deck - 2, 19, 3); r("#5C3822", boat + 2, deck + 1, 15, 1);
+  for (let row = 0; shore + 4 + row * 5 < sand - 3; row++)
+    for (let x = -30; x < w; x += 26) r(night ? "#3E659C" : "#8FD0F2", x + ((time / 130 + row * 11) % 26), shore + 4 + row * 5, 6 + (row % 3) * 2, 1);
+  for (let i = 0; i < 30; i++) if ((i + Math.floor(time / 350)) % 4 === 0) r(night ? "#8FA8E0" : "#FFFFFF", (i * 89) % w, shore + 2 + ((i * 23) % Math.max(1, sand - shore - 6)), 2, 1);
+  const surf = Math.sin(time / 1100) * 3;
+  for (let x = 0; x < w; x += 2) r(night ? "#9FB4DC" : "#F4FCFF", x, sand - 1 + Math.round(surf + 1.5 * Math.sin(x / 9 + time / 700)), 2, 3);
+
+  if (!night) { // a dolphin leaping across the water
+    const x = ((time / 30) % (w + 90)) - 45, jump = Math.sin((time / 30) / 27), y = shore + 14 - Math.max(0, jump) * 26;
+    if (jump > -0.15) {
+      r("#557796", x + 8, y, 20, 8); r("#557796", x + 12, y - 2, 14, 2); r("#557796", x + 27, y + 2, 6, 5); r("#557796", x + 33, y + 4, 5, 2); // body, head, nose
+      r("#557796", x + 17, y - 7, 3, 5); r("#557796", x + 15, y - 5, 2, 3); r("#557796", x + 4, y + 3, 5, 4); // fins and tail stem
+      r("#557796", x, y - 1, 3, 4); r("#557796", x + 2, y + 2, 3, 3); r("#557796", x + 1, y + 8, 3, 3);
+      r("#7FA3C2", x + 12, y, 16, 2); r("#D6E6F2", x + 12, y + 6, 18, 2); r("#41607E", x + 18, y + 7, 3, 4); r("#10202E", x + 29, y + 3, 2, 2);
+    } else for (let i = 0; i < 6; i++) r("#D6F0FF", x + 6 + i * 4, shore + 12 - (i % 3) * 2, 2, 2);
+  }
+  // palm tree: ringed trunk, coconuts and drooping leaves
+  const palm = w - 30, foot = sand + 8, sway = Math.round(Math.sin(time / 900) * 2), crown = foot - 56;
+  for (let i = 0; i < 28; i++) {
+    const x = palm + Math.round((i * i) / 110) + Math.round((sway * i) / 28);
+    r(night ? "#4A3526" : "#8A5A32", x, foot - i * 2, 6, 2); if (!(i % 3)) r(night ? "#35261B" : "#6B4325", x, foot - i * 2, 6, 1);
+  }
+  const hub = palm + 10 + sway;
+  for (const [dx, rise] of [[-24, -2], [-19, -13], [-7, -18], [9, -17], [20, -10], [23, 3]])
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14, x = hub + dx * t, y = crown + rise * t + 12 * t * t;
+      r(night ? "#1F5138" : "#2E8B57", x - 2, y, 5, 3); r(night ? "#163B29" : "#236B43", x - 1, y + 3, 2, 2 + (i % 2)); r(night ? "#2B6B4A" : "#4DB274", x - 1, y, 2, 1);
+    }
+  disc(r, "#6B4325", hub - 2, crown + 4, 3); disc(r, "#7E5230", hub + 4, crown + 5, 3);
+
   if (night) { // a raccoon walking along the beach
-    const x = ((time / 80) % (w + 50)) - 25, y = sand + 3, step = Math.floor(time / 200) % 2;
-    const fur = "#A7ADB8", dark = "#23262E", pale = "#E6E8EC";
-    r(fur, x + 1, y + 2, 3, 3); r(dark, x + 2, y + 2, 1, 3); r(fur, x - 2, y, 4, 3); r(dark, x - 1, y, 2, 3); // striped tail
-    r(fur, x + 4, y + 3, 12, 6); // body
-    r(fur, x + 14, y + 1, 8, 7); r(dark, x + 14, y - 1, 2, 2); r(dark, x + 20, y - 1, 2, 2); // head and ears
-    r(pale, x + 15, y + 2, 7, 1); r(dark, x + 15, y + 3, 7, 2); r(pale, x + 17, y + 3, 1, 1); r(pale, x + 20, y + 3, 1, 1); // mask
-    r(pale, x + 20, y + 5, 3, 2); r(dark, x + 22, y + 5, 1, 1);
-    for (const leg of [5, 8, 12, 15]) r(dark, x + leg + ((leg % 2) === step ? 1 : 0), y + 9, 2, 3);
+    const x = ((time / 55) % (w + 80)) - 40, y = sand + 8, step = Math.floor(time / 180) % 2;
+    const fur = "#A7ADB8", dark = "#23262E", pale = "#E6E8EC", mid = "#858C99";
+    [fur, dark, fur, dark, fur].forEach((color, i) => r(color, x - 8 + i * 3, y + 4 - (i < 2 ? 2 : 0), 3, 6)); // striped tail
+    r(fur, x + 7, y + 5, 20, 12); r(fur, x + 9, y + 3, 15, 2); r(mid, x + 9, y + 3, 14, 3); r(pale, x + 10, y + 15, 14, 2); // body
+    r(fur, x + 23, y + 1, 14, 12); r(dark, x + 23, y - 3, 4, 4); r(dark, x + 33, y - 3, 4, 4); r("#C98F96", x + 24, y - 2, 2, 2); r("#C98F96", x + 34, y - 2, 2, 2); // head and ears
+    r(pale, x + 25, y + 3, 12, 2); r(dark, x + 24, y + 5, 13, 4); r(pale, x + 28, y + 6, 2, 2); r(pale, x + 33, y + 6, 2, 2); r(dark, x + 29, y + 6, 1, 1); r(dark, x + 34, y + 6, 1, 1); // mask and eyes
+    r(pale, x + 34, y + 9, 6, 4); r(dark, x + 38, y + 9, 3, 2);
+    [9, 14, 21, 26].forEach((leg, i) => r(dark, x + leg + (i % 2 === step ? 2 : 0), y + 17, 3, i % 2 === step ? 4 : 5));
   }
 }
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
