@@ -112,8 +112,9 @@
 
   /* end screen */
   #who { align-self: center; background: var(--surface); border-radius: 99px; padding: 2px 14px; font-weight: 800; }
-  .total { text-align: center; font-size: 5rem; font-weight: 900; margin: 0; color: var(--gold); -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; }
+  .total { text-align: center; font: 400 3.6rem/1.2 "Pixel Title", monospace; margin: 18px 0 8px; color: var(--gold); text-shadow: -4px 0 var(--navy), 4px 0 var(--navy), 0 -4px var(--navy), 0 4px var(--navy), -4px -4px var(--navy), 4px -4px var(--navy), -4px 4px var(--navy), 4px 4px var(--navy); }
   .summary { display: flex; flex-direction: column; }
+  #end .corner { margin-bottom: 10px; }
   .card { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
   .card small { display: block; color: var(--muted); }
   #chart { display: block; width: 100%; height: auto; }
@@ -148,8 +149,9 @@
     .top { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
     .track span { height: 14px; }
     #guess::placeholder { font-size: 19px; }
-    #end:not([hidden]) { display: grid; max-width: 1200px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 28px; align-content: start; align-items: start;
-      grid-template-areas: "summary results" "ladder results" "missed results" "again results" ". results"; }
+    #end:not([hidden]) { display: grid; max-width: 1200px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 28px; align-content: start; align-items: start;
+      grid-template-areas: "corner corner" "summary results" "ladder results" "missed results" "again results" ". results"; }
+    #end .corner { grid-area: corner; justify-self: stretch; }
     .summary { grid-area: summary; } #results { grid-area: results; } .ladderCard { grid-area: ladder; } #missed { grid-area: missed; } #again { grid-area: again; }
     #results .card:first-child { margin-top: 0; }
   }
@@ -225,6 +227,13 @@
 </section>
 
 <section id="end" class="screen" hidden>
+  <div class="corner">
+    <button class="icon" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div>
+      <button class="icon" data-open="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="icon" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></button>
+    </div>
+  </div>
   <div class="summary">
     <small id="who"></small>
     <p class="total" id="total"></p>
