@@ -5,104 +5,141 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tritillion</title>
 <style>
-  :root { --navy: #182B49; --gold: #FFCD00; --bg: #F6EBD0; --blue: #1D6FD1; --mid: #2B5C9E; --grey: #C5C9D0; }
+  :root { --navy: #182B49; --gold: #FFCD00; --blue: #1D6FD1; --surface: #fff; --soft: #F1F3F7; --text: #182B49; --muted: #55617a; --line: #182B49; --done: #2B5C9E; --grey: #C5C9D0; --red: #C62828; }
+  :root.dark { --surface: #16233B; --soft: #22324F; --text: #EAF0FF; --muted: #AFBCD6; --line: #8DA2C8; --done: #5B93E0; --grey: #46546F; --red: #FF8A80; color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #7EC8F0; color: var(--navy); font: 17px/1.45 system-ui, sans-serif; }
+  body { margin: 0; background: #7EC8F0; color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+  .dark body { background: #0B1430; }
   [hidden] { display: none !important; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; }
   .screen { max-width: 560px; margin: 0 auto; padding: 16px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-  button, input { font: inherit; border-radius: 12px; border: 2px solid var(--navy); padding: 12px 16px; }
-  input { width: 100%; background: #fff; color: #111; }
+  button, input:not([type="range"]) { font: inherit; border-radius: 12px; border: 2px solid var(--line); padding: 12px 16px; }
+  input:not([type="range"]) { width: 100%; background: var(--surface); color: var(--text); }
+  input::placeholder { color: #9AA1AC; opacity: 1; }
   button { cursor: pointer; font-weight: 800; background: var(--gold); color: var(--navy); }
   button.dark { background: var(--navy); color: #fff; }
   button:disabled, input:disabled { opacity: .55; cursor: default; }
+  a { color: var(--done); font-weight: 700; }
   .corner { display: flex; justify-content: space-between; }
   .corner div { display: flex; gap: 8px; }
-  .icon { width: 46px; height: 46px; padding: 0; background: #fff; display: grid; place-items: center; }
-  .icon svg { width: 24px; height: 24px; fill: none; stroke: var(--navy); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon { width: 46px; height: 46px; padding: 0; background: var(--surface); display: grid; place-items: center; }
+  .icon svg { width: 24px; height: 24px; fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   h1 { margin: 32px 0 8px; text-align: center; font-size: clamp(2.6rem, 13vw, 4.8rem); font-weight: 900; letter-spacing: .02em;
        color: var(--gold); -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; }
-  .tagline { text-align: center; margin: 0 auto; max-width: 22em; }
+  .tagline { text-align: center; margin: 0 auto; max-width: 22em; background: var(--surface); border-radius: 12px; padding: 8px 14px; }
   .bottom { margin-top: auto; }
   #startForm input { margin-bottom: 10px; }
   .start { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 18px; }
   .key { display: inline-block; background: #fff; color: #111; border: 3px solid #000; border-bottom-width: 9px; border-radius: 12px; padding: 3px 14px; font: 900 1rem/1.3 Arial, system-ui, sans-serif; }
-  .row { display: flex; gap: 8px; align-items: stretch; }
-  .row .grow { flex: 1; min-width: 0; }
-  button.key { cursor: pointer; padding: 0 10px; }
-  input::placeholder { color: #9AA1AC; opacity: 1; }
-  dialog { border: 3px solid var(--navy); border-radius: 16px; width: min(92vw, max(33.33vw, 300px)); height: min(90vh, max(33.33vh, 420px)); padding: 14px; color: var(--navy); text-align: center; }
-  dialog[open] { display: flex; flex-direction: column; gap: 10px; animation: rise .3s ease-out; }
-  dialog::backdrop { background: #182B4988; }
+  button.key { cursor: pointer; padding: 0 10px; border: 3px solid #000; border-bottom-width: 9px; background: #fff; color: #111; }
+
+  /* menu boxes: only as tall as their contents */
+  dialog { border: 3px solid var(--line); border-radius: 16px; width: min(92vw, 360px); max-height: 90vh; max-height: 90dvh; padding: 14px; background: var(--surface); color: var(--text); text-align: center; }
+  dialog[open] { display: flex; flex-direction: column; gap: 12px; animation: rise .3s ease-out; }
+  dialog::backdrop { background: #0b143088; }
   dialog h2 { margin: 0; text-transform: uppercase; }
-  .body { flex: 1; overflow-y: auto; min-height: 0; }
+  .body { overflow-y: auto; min-height: 0; }
+  .body p { margin: 6px 0; }
   .stack { display: flex; flex-direction: column; gap: 10px; }
-  .faq { text-align: left; border-bottom: 1px solid #182B4933; padding: 6px 0; }
-  .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0; font-weight: 800; text-align: left; }
+  .faq { text-align: left; border-bottom: 1px solid var(--grey); padding: 6px 0; }
+  .credit { margin: 10px 0; }
+  .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0; text-align: left; }
+  .setting b { display: block; }
+  .setting small { color: var(--muted); }
   .switch { display: flex; flex: none; }
-  .switch button { background: #fff; padding: 6px 12px; border-radius: 0; font-size: .85rem; }
+  .switch button { background: var(--surface); color: var(--text); padding: 6px 10px; border-radius: 0; font-size: .8rem; }
   .switch button:first-child { border-radius: 10px 0 0 10px; border-right: 0; }
   .switch button:last-child { border-radius: 0 10px 10px 0; }
-  .switch button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-  .note { font-size: .85rem; color: #55617a; }
+  .switch button[aria-pressed="true"] { background: var(--gold); color: var(--navy); }
+  .slider { display: block; text-align: left; font-weight: 800; margin: 10px 0; }
+  .slider output { float: right; }
+  .slider input { width: 100%; accent-color: var(--done); margin-top: 8px; }
+  .note { font-size: .85rem; color: var(--muted); }
   .ladder { list-style: none; padding: 0; margin: 8px 0 0; text-align: left; }
-  .ladder li { border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; }
+  .ladder li { border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; color: var(--navy); }
   .ladder b { display: flex; justify-content: space-between; gap: 8px; text-transform: uppercase; }
   .ladder span { font-size: .85rem; }
+
+  /* playing screen */
   .top { display: flex; gap: 12px; align-items: flex-start; }
-  .track { flex: 1; display: flex; gap: 4px; background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 5px; }
+  .track { flex: 1; display: flex; gap: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 5px; }
   .track span { flex: 1; height: 12px; border-radius: 4px; background: var(--grey); }
-  .track span.done { background: var(--mid); }
+  .track span.done { background: var(--done); }
   .track span.now { animation: pulse 1.8s ease-in-out infinite; }
-  @keyframes pulse { 0%, 100% { background: var(--grey); } 50% { background: var(--mid); } }
-  .score { background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 2px 12px 4px; text-align: center; min-width: 76px; }
+  @keyframes pulse { 0%, 100% { background: var(--grey); } 50% { background: var(--done); } }
+  .score { background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 2px 12px 4px; text-align: center; min-width: 76px; }
   .score small { display: block; font-weight: 800; font-size: .7rem; letter-spacing: .1em; }
   .score b { font-size: 1.5rem; }
   .stage { margin: auto 0; padding: 20px 0; }
-  .panel { min-height: 270px; background: #ffffff8c; border: 2px solid #182B4955; border-radius: 18px; padding: 20px 16px; text-align: center;
-           display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
+  .panel { background: var(--surface); border: 2px solid #182B4955; border-radius: 18px; padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .panel h2 { margin: 0; font-size: 1.7rem; line-height: 1.25; }
-  #count { color: #C62828; font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+  .example { display: block; font-size: .95rem; font-weight: 600; margin-top: 6px; color: var(--muted); }
+  #count { color: var(--red); font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
   .hint { font-size: .72rem; font-weight: 800; letter-spacing: .1em; }
-  #rTier { font-size: 1.8rem; font-weight: 900; text-transform: uppercase; border-radius: 99px; padding: 2px 18px; }
-  #rAnswer { font-size: 1rem; }
+  #rTier { font-size: 1.8rem; font-weight: 900; text-transform: uppercase; border-radius: 99px; padding: 2px 18px; color: var(--navy); }
   #rPoints { font-size: 1.5rem; font-weight: 900; }
-  #quip { background: #fff; border: 1px solid #182B4955; border-radius: 10px; padding: 8px 12px; font-size: .85rem; max-width: 26em; }
-  .controls { min-height: 130px; }
+  #quip { background: var(--soft); border-radius: 10px; padding: 8px 12px; font-size: .85rem; max-width: 26em; }
+  .controls { min-height: 130px; display: flex; flex-direction: column; justify-content: flex-end; }
+  #answering { background: var(--surface); border-radius: 16px; padding: 10px; }
+  .row { display: flex; gap: 8px; align-items: stretch; }
+  .row .grow { flex: 1; min-width: 0; }
+  #guess { padding: 12px 6px; font-size: 16px; }
+  #guess::placeholder { font-size: clamp(12px, 3.45vw, 16px); }
   .clock { position: relative; width: 52px; height: 52px; flex: none; align-self: center; }
   .clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .clock circle { fill: #fff; stroke: var(--grey); stroke-width: 10; }
-  .clock #ring { fill: none; stroke: var(--blue); }
+  .clock circle { fill: var(--surface); stroke: var(--grey); stroke-width: 10; }
+  .clock #ring { fill: none; }
   .clock b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.1rem; }
   .bar { height: 8px; background: var(--grey); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
-  .bar div { height: 100%; background: var(--blue); }
-  #message { min-height: 3em; text-align: center; font-weight: 600; margin: 10px 0 0; }
+  .bar div { height: 100%; }
+  #message { text-align: center; font-weight: 600; margin: 8px 0 0; }
+  #message:empty { margin: 0; }
   #next { display: block; width: 50%; margin: 0 auto; }
+  #warning { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 36px 10px #e5393566; animation: warn 1.4s ease-in-out infinite; }
+  @keyframes warn { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+
+  /* end screen */
+  #who { align-self: center; background: var(--surface); border-radius: 99px; padding: 2px 14px; font-weight: 800; }
   .total { text-align: center; font-size: 5rem; font-weight: 900; margin: 0; color: var(--gold); -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; }
-  .card { background: #fff; border: 2px solid var(--navy); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
-  .card small { display: block; color: #55617a; }
+  .summary { display: flex; flex-direction: column; }
+  .card { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .card small { display: block; color: var(--muted); }
+  #chart { display: block; width: 100%; height: auto; }
+  #chart text { fill: var(--muted); font-size: 10px; }
+  #chart .curve { fill: none; stroke: var(--done); stroke-width: 2.5; stroke-linejoin: round; }
+  #chart .you { stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  #chart .dot { fill: var(--red); }
+  #chart text.youLabel { fill: var(--red); font-weight: 800; font-size: 11px; }
   .pick { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 4px 0 8px; font-weight: 800; font-size: 1.15rem; }
-  .tier { border-radius: 99px; padding: 2px 10px; font-size: .8rem; font-weight: 800; white-space: nowrap; }
+  .tier { border-radius: 99px; padding: 2px 10px; font-size: .8rem; font-weight: 800; white-space: nowrap; color: var(--navy); }
   .t0 { background: #E4E6EA; } .t10 { background: #D9D2C5; } .t30 { background: #CFE8CF; } .t60 { background: #CBE4FF; } .t85 { background: #E6D6FA; } .t100 { background: var(--gold); }
   summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
   details details { margin-left: 6px; }
   .names { display: flex; flex-wrap: wrap; gap: 6px; max-height: 260px; overflow-y: auto; margin: 6px 0 10px; font-size: .88rem; }
-  .names span { background: #F1F3F7; border: 1px solid #182B4933; border-radius: 8px; padding: 3px 8px; }
+  .names span { background: var(--soft); border: 1px solid var(--grey); border-radius: 8px; padding: 3px 8px; }
   #again { margin-top: 16px; width: 100%; }
   #missed pre { white-space: pre-wrap; }
-  #guess { padding: 12px 6px; font-size: 16px; }
-  #guess::placeholder { font-size: clamp(12px, 3.45vw, 16px); }
-  #answering { background: #ffffffe6; border-radius: 16px; padding: 10px; }
-  #message:empty { margin: 0; min-height: 0; }
-  #message { min-height: 0; }
-  .controls { display: flex; flex-direction: column; justify-content: flex-end; }
-  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; }
-  .tagline { background: #ffffffd9; border-radius: 12px; padding: 8px 12px; }
-  #who { align-self: center; background: #ffffffd9; border-radius: 99px; padding: 2px 14px; }
-  #message:not(:empty) { background: #ffffffe6; border-radius: 10px; padding: 6px 10px; }
-  .panel { background: #ffffffd9; }
-  .example { display: block; font-size: .95rem; font-weight: 600; margin-top: 6px; color: #55617a; }
+
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .screen:not([hidden]), .panel:not([hidden]), #answering:not([hidden]) { animation: rise .35s ease-out; }
+
+  /* laptops and tablets held sideways: use the whole width */
+  @media (min-width: 900px) {
+    .screen { max-width: none; padding: 24px 32px; }
+    h1 { font-size: 7rem; margin-top: 24px; }
+    .tagline { font-size: 1.2rem; max-width: 34em; }
+    #startForm, .stage, .controls { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+    .stage { margin-top: auto; margin-bottom: auto; }
+    .panel { padding: 32px; }
+    .panel h2 { font-size: 2.4rem; }
+    .track span { height: 18px; }
+    .score { min-width: 120px; }
+    #guess::placeholder { font-size: 16px; }
+    #end:not([hidden]) { display: grid; max-width: 1200px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 28px; align-content: start; align-items: start;
+      grid-template-areas: "summary results" "ladder results" "missed results" "again results" ". results"; }
+    .summary { grid-area: summary; } #results { grid-area: results; } .ladderCard { grid-area: ladder; } #missed { grid-area: missed; } #again { grid-area: again; }
+    #results .card:first-child { margin-top: 0; }
+  }
   @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none !important; } }
 </style>
 </head>
@@ -125,12 +162,12 @@
 </section>
 
 <dialog id="menu"><h2>Menu</h2><div class="body"><div class="stack"><button data-sub="faq">FAQ</button><button data-sub="share">SHARE</button><button data-sub="tierlist">TIER LIST</button><button data-sub="connect">CONNECT WITH US</button></div></div><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="faq"><h2>FAQ</h2><div class="body"><details class="faq"><summary>Template question 1?</summary><p>Template answer 1. Replace this with the real answer.</p></details><details class="faq"><summary>Template question 2?</summary><p>Template answer 2. Replace this with the real answer.</p></details><details class="faq"><summary>Template question 3?</summary><p>Template answer 3. Replace this with the real answer.</p></details><details class="faq"><summary>Template question 4?</summary><p>Template answer 4. Replace this with the real answer.</p></details></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="faq"><h2>FAQ</h2><div class="body"><details class="faq"><summary>What is Tritillion?</summary><p>Tritillion is Krillion for UC San Diego. Krillion is a word game where you answer open-ended prompts, and the less obvious your correct answer is, the more points it earns. Tritillion does that with campus life: 7 prompts, 25 seconds each.</p></details><details class="faq"><summary>I found a bug or my answer didn’t work. Where can I report it?</summary><p><a href="https://github.com/zasuncion/tritillion/issues" target="_blank" rel="noopener">Tell us on GitHub</a>. Include the prompt and exactly what you typed. You’ll need a free GitHub account.</p></details><details class="faq"><summary>How are answers chosen and rarity decided?</summary><p>Answer lists are gathered from public sources, such as UCSD’s catalog, dining, student org, major and classroom pages, the Stuart Collection and Wikipedia’s Sun God Festival page. Rarity is decided by the game’s creator, with class tiers based on how many students enrolled.</p></details><details class="faq"><summary>Does Tritillion work on mobile?</summary><p>Yes.</p></details></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="share"><h2>Share</h2><div class="body"><p>Know a Triton who thinks they know campus?</p><button id="shareButton">SHARE TRITILLION</button><p id="shareNote" aria-live="polite"></p></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="tierlist"><h2>Tier list</h2><div class="body"><p class="note">Every correct answer scores. The fewer people who would think of it, the higher you climb.</p><ul class="ladder"></ul></div><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="connect"><h2>Connect with us</h2><div class="body"><p>Missing an answer, found a bug or think a tier is unfair?</p><p><a href="https://github.com/zasuncion/tritillion/issues" target="_blank" rel="noopener">Tell us on GitHub</a></p><p class="note">Socials coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="sound"><h2>Sound</h2><div class="body"><div class="toggle-row"><span>Background music</span><span class="switch" data-sound="music" role="group" aria-label="Background music"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="toggle-row"><span>Sound FX</span><span class="switch" data-sound="fx" role="group" aria-label="Sound FX"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><p class="note">Sounds are coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="settings"><h2>Settings</h2><div class="body"><p>Coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="connect"><h2>Connect with us</h2><div class="body"><p class="credit"><a href="https://www.linkedin.com/in/zinadine-asuncion/" target="_blank" rel="noopener">Zinadine Asuncion</a><br><span class="note">Creator: concept, answer lists, tiers and design</span></p><p class="credit"><a href="https://www.linkedin.com/in/christopher-zhen-78617530a/" target="_blank" rel="noopener">Christopher Zhen</a><br><span class="note">Sound design</span></p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="sound"><h2>Sound</h2><div class="body"><label class="slider">Background music<output></output><input type="range" min="0" max="100" data-volume="music"></label><label class="slider">Sound FX<output></output><input type="range" min="0" max="100" data-volume="fx"></label><p class="note">Sounds are coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="settings"><h2>Settings</h2><div class="body"><div class="setting"><span><b>Answer corrections</b><small>Preview corrected answers before scoring. Off accepts them immediately.</small></span><span class="switch" data-setting="corrections" role="group" aria-label="Answer corrections"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="setting"><span><b>Clear refused entries</b><small>Empty the answer box after a failed attempt.</small></span><span class="switch" data-setting="clear" role="group" aria-label="Clear refused entries"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="setting"><span><b>Dark mode</b><small>Toggle night mode.</small></span><span class="switch" data-setting="dark" role="group" aria-label="Dark mode"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div></div><form method="dialog"><button>Close</button></form></dialog>
 
 <section id="round" class="screen" hidden>
   <div class="top">
@@ -168,13 +205,18 @@
 </section>
 
 <section id="end" class="screen" hidden>
-  <small id="who" style="text-align:center;font-weight:800"></small>
-  <p class="total" id="total"></p>
+  <div class="summary">
+    <small id="who"></small>
+    <p class="total" id="total"></p>
+    <div class="card"><svg id="chart" viewBox="0 0 320 130" role="img"></svg><small id="chartNote"></small></div>
+  </div>
   <div id="results"></div>
-  <div class="card"><b>TIER LIST</b><ul class="ladder"></ul></div>
+  <div class="card ladderCard"><b>TIER LIST</b><ul class="ladder"></ul></div>
   <div id="missed"></div>
   <button id="again">PLAY AGAIN</button>
 </section>
+
+<div id="warning" hidden></div>
 
 <script>
 const GAME = __DATA__;
@@ -199,6 +241,40 @@ const QUIPS = {
   85: ["Royalty. King Triton tips his trident to you.", "Deep cut! Do you work for the campus tour team?", "Okay, show-off. Keep going."],
   100: ["SUN GOD. Are you secretly the Chancellor?", "Legendary. They should name a building after you.", "Nobody knows this campus like you. Nobody."],
 };
+const WARNING_SECONDS = 5;
+// Saved choices. A blocked or empty storage just means the defaults.
+const load = (key, fallback) => { try { return localStorage.getItem(`tritillion-${key}`) ?? fallback; } catch { return fallback; } };
+const save = (key, value) => { try { localStorage.setItem(`tritillion-${key}`, value); } catch {} };
+const settings = { corrections: load("corrections", "1") === "1", clear: load("clear", "0") === "1", dark: load("dark", "0") === "1" };
+
+// Score curve: simulate many players. These odds are ASSUMED, not measured.
+const ODDS = [[0, .10], [10, .40], [30, .25], [60, .13], [85, .08], [100, .04]];
+function simulate(players) {
+  let seed = 1234; // fixed seed, so everyone sees the same curve
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const draw = () => { let u = random(); for (const [points, odds] of ODDS) if ((u -= odds) <= 0) return points; return 100; };
+  return Array.from({ length: players }, () => GAME.reduce((sum) => sum + draw(), 0));
+}
+const SIMULATED = simulate(20000);
+
+function drawChart(mine) {
+  const top = GAME.length * 100, step = 20, bins = Array(top / step + 1).fill(0);
+  for (const total of SIMULATED) bins[Math.round(total / step)]++;
+  const smooth = bins.map((n, i) => ((bins[i - 1] ?? 0) + 2 * n + (bins[i + 1] ?? 0)) / 4);
+  const peak = Math.max(...smooth);
+  const x = (s) => 10 + (s / top) * 300, y = (n) => 105 - (n / peak) * 80;
+  const at = mine / step, i = Math.floor(at), here = smooth[i] + ((smooth[i + 1] ?? smooth[i]) - smooth[i]) * (at - i);
+  const anchor = mine < 80 ? "start" : mine > top - 80 ? "end" : "middle";
+  $("chart").innerHTML =
+    `<polyline class="curve" points="${smooth.map((n, k) => `${x(k * step)},${y(n)}`).join(" ")}"/>` +
+    `<line class="you" x1="${x(mine)}" x2="${x(mine)}" y1="18" y2="105"/><circle class="dot" cx="${x(mine)}" cy="${y(here)}" r="4"/>` +
+    `<text class="youLabel" x="${x(mine)}" y="12" text-anchor="${anchor}">You: ${mine}</text>` +
+    [0, 100, 200, 300, 400, 500, 600, 700].map((s) => `<text x="${x(s)}" y="120" text-anchor="middle">${s}</text>`).join("");
+  const beaten = Math.round((100 * SIMULATED.filter((t) => t < mine).length) / SIMULATED.length);
+  $("chart").setAttribute("aria-label", `Your score of ${mine} is higher than ${beaten}% of simulated players`);
+  $("chartNote").textContent = `You beat about ${beaten}% of simulated players. This is a model, not real scores.`;
+}
+
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -223,6 +299,7 @@ function drawTrack(done, active) {
 // Swap between the question (with the answer box) and the result card.
 function reveal(answered) {
   clearTimeout(unlock);
+  $("warning").hidden = true;
   $("question").hidden = $("answering").hidden = answered;
   $("result").hidden = $("next").hidden = !answered;
 }
@@ -248,13 +325,14 @@ function startRound() {
 function tick() {
   const left = Math.max(0, deadline - Date.now());
   const percent = left / (SECONDS * 10);
-  // Fade from blue (29, 111, 209) to red (211, 47, 47) as time runs out.
+  // Fade from amber (242, 169, 0) through orange to red (211, 47, 47).
   const used = 1 - percent / 100;
-  const color = `rgb(${[[29, 211], [111, 47], [209, 47]].map(([a, b]) => Math.round(a + (b - a) * used))})`;
+  const color = `rgb(${[[242, 211], [169, 47], [0, 47]].map(([a, b]) => Math.round(a + (b - a) * used))})`;
   $("fill").style.width = `${percent}%`;
   $("fill").style.background = $("ring").style.stroke = color;
   $("ring").style.strokeDashoffset = 100 - percent;
   $("seconds").textContent = Math.ceil(left / 1000);
+  $("warning").hidden = !left || left > WARNING_SECONDS * 1000;
   if (!left) finish(null);
 }
 
@@ -297,6 +375,7 @@ function showResults() {
   const name = $("name").value.trim();
   $("who").textContent = name ? `${name}'s climb` : "Your climb";
   $("total").textContent = score();
+  drawChart(score());
   $("results").replaceChildren(...results.map((r) => {
     const card = el("div", undefined, "card"), pick = el("div", undefined, "pick");
     const label = r.points ? `${TIERS[r.points]} · ${r.points}` : "Missed · 0";
@@ -330,16 +409,19 @@ $("form").addEventListener("submit", (event) => {
   pending = null;
   const found = match(GAME[round], typed);
   if (found.exact) return finish(found.exact);
+  if (found.suggestions?.length === 1 && !settings.corrections) return finish(found.suggestions[0]);
   if (found.suggestions?.length === 1) {
     const [name] = found.suggestions[0];
     pending = { typed, name };
     $("message").textContent = `Did you mean ${name}? Press Enter to answer, or type something else.`;
   } else if (found.suggestions) {
     $("message").textContent = `Did you mean: ${found.suggestions.map((a) => a[0]).join(", ")}? Type the one you want.`;
+    if (settings.clear) $("guess").value = "";
   } else {
     rejected.push(`${GAME[round].prompt}: ${typed}`);
     $("message").textContent = `"${typed}" isn't on the list. Try again.`;
-    $("guess").select();
+    if (settings.clear) $("guess").value = "";
+    else $("guess").select();
   }
 });
 
@@ -376,55 +458,101 @@ $("shareButton").addEventListener("click", async () => {
   }
 });
 
-// Sound choices are remembered now, ready for when the audio is added.
-for (const group of document.querySelectorAll("[data-sound]")) {
-  const key = `tritillion-${group.dataset.sound}`;
-  const set = (on) => {
-    for (const button of group.children) button.setAttribute("aria-pressed", button.dataset.on === on);
-    try { localStorage.setItem(key, on); } catch {}
-  };
-  let saved = "1";
-  try { saved = localStorage.getItem(key) || "1"; } catch {}
-  set(saved);
-  for (const button of group.children) button.addEventListener("click", () => set(button.dataset.on));
+// Settings switches.
+function applyTheme() {
+  document.documentElement.classList.toggle("dark", settings.dark);
+}
+for (const group of document.querySelectorAll("[data-setting]")) {
+  const key = group.dataset.setting;
+  const draw = () => { for (const b of group.children) b.setAttribute("aria-pressed", (b.dataset.on === "1") === settings[key]); };
+  for (const button of group.children)
+    button.addEventListener("click", () => {
+      settings[key] = button.dataset.on === "1";
+      save(key, button.dataset.on);
+      draw();
+      applyTheme();
+      paint(performance.now());
+    });
+  draw();
+}
+applyTheme();
+
+// Volume sliders are saved now, ready for when the audio is added.
+for (const slider of document.querySelectorAll("[data-volume]")) {
+  const key = `${slider.dataset.volume}-volume`, label = slider.parentElement.querySelector("output");
+  slider.value = load(key, "70");
+  const draw = () => { label.textContent = `${slider.value}%`; };
+  slider.addEventListener("input", () => { save(key, slider.value); draw(); });
+  draw();
 }
 
-// Pixel-art backdrop: sky, sun, clouds, the library, ocean and sand.
+// Pixel-art backdrop: sky, sun or moon, the library, ocean and sand.
 function paint(time) {
-  const canvas = $("scene"), c = canvas.getContext("2d");
-  const w = 160, h = Math.max(120, Math.round(w * innerHeight / innerWidth));
+  const canvas = $("scene"), c = canvas.getContext("2d"), night = settings.dark;
+  const w = innerWidth > innerHeight ? 320 : 160, h = Math.max(100, Math.round(w * innerHeight / innerWidth));
+  if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   const r = (color, x, y, wide, tall) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), wide, tall); };
-  const shore = Math.round(h * 0.72), sand = Math.round(h * 0.86);
-  ["#5AAEEA", "#6DBCEE", "#84CAF1", "#9DD6F4", "#BCE3F5", "#DCEDEB"].forEach((color, i) => r(color, 0, (i * shore) / 6, w, Math.ceil(shore / 6) + 1));
-  const sunY = Math.round(h * 0.16);
-  r("#FFD84D", 124, sunY, 14, 14); r("#FFD84D", 127, sunY - 3, 8, 20); r("#FFD84D", 121, sunY + 3, 20, 8);
+  const shore = Math.round(h * 0.62), sand = Math.round(h * 0.74);
+  const sky = night ? ["#0B1430", "#101B3C", "#152348", "#1B2C55", "#233662", "#2D426E"] : ["#5AAEEA", "#6DBCEE", "#84CAF1", "#9DD6F4", "#BCE3F5", "#DCEDEB"];
+  sky.forEach((color, i) => r(color, 0, (i * shore) / 6, w, Math.ceil(shore / 6) + 1));
+  const sunX = w - 36, sunY = Math.round(h * 0.16);
+  if (night) {
+    for (let i = 0; i < 45; i++) if ((i + Math.floor(time / 700)) % 9) r("#E8EEFF", (i * 53) % w, (i * 31) % Math.round(shore * 0.8), 1, 1);
+    r("#EEF1FF", sunX, sunY, 14, 14); r("#EEF1FF", sunX + 3, sunY - 3, 8, 20); r("#EEF1FF", sunX - 3, sunY + 3, 20, 8);
+    const behind = sky[Math.min(5, Math.floor((sunY / shore) * 6))]; // bite out a crescent
+    r(behind, sunX + 6, sunY - 3, 12, 14); r(behind, sunX + 3, sunY, 6, 8);
+  } else {
+    r("#FFD84D", sunX, sunY, 14, 14); r("#FFD84D", sunX + 3, sunY - 3, 8, 20); r("#FFD84D", sunX - 3, sunY + 3, 20, 8);
+  }
   for (const [start, level, speed] of [[10, 0.1, 3], [80, 0.27, 2], [140, 0.44, 4]]) {
-    const x = ((start + (time / 1000) * speed) % (w + 40)) - 30, y = h * level;
-    r("#FFFFFF", x, y + 4, 28, 5); r("#FFFFFF", x + 6, y, 14, 5);
+    const x = ((start + (time / 1000) * speed) % (w + 40)) - 30, y = h * level, color = night ? "#34456E" : "#FFFFFF";
+    r(color, x, y + 4, 28, 5); r(color, x + 6, y, 14, 5);
   }
   // library: stacked floors widest in the upper middle, on slanted legs
   const base = shore - 2;
   [22, 36, 48, 40, 28, 18].forEach((wide, i) => {
-    r("#5B6B86", 40 - wide / 2, base - 40 + i * 5, wide, 5);
-    r("#BFE0F5", 40 - wide / 2 + 2, base - 39 + i * 5, wide - 4, 2);
+    r(night ? "#35415C" : "#5B6B86", 40 - wide / 2, base - 40 + i * 5, wide, 5);
+    r(night ? "#FFD97A" : "#BFE0F5", 40 - wide / 2 + 2, base - 39 + i * 5, wide - 4, 2);
   });
-  r("#8B93A3", 36, base - 10, 8, 12);
-  for (let i = 0; i < 8; i++) { r("#8B93A3", 24 + i, base - 18 + i * 2, 3, 3); r("#8B93A3", 53 - i, base - 18 + i * 2, 3, 3); }
-  r("#2F86C9", 0, shore, w, sand - shore);
+  const concrete = night ? "#505A70" : "#8B93A3";
+  r(concrete, 36, base - 10, 8, 12);
+  for (let i = 0; i < 8; i++) { r(concrete, 24 + i, base - 18 + i * 2, 3, 3); r(concrete, 53 - i, base - 18 + i * 2, 3, 3); }
+  r(night ? "#14305C" : "#2F86C9", 0, shore, w, sand - shore);
   for (let row = 0; shore + 3 + row * 6 < sand; row++)
-    for (let x = -20; x < w; x += 20) r("#8FD0F2", x + ((time / 120 + row * 7) % 20), shore + 3 + row * 6, 8, 1);
-  r("#F2D998", 0, sand, w, h - sand);
-  for (let i = 0; i < 90; i++) r("#DDBD72", (i * 47) % w, sand + 3 + ((i * 29) % Math.max(1, h - sand - 4)), 2, 1);
+    for (let x = -20; x < w; x += 20) r(night ? "#3E659C" : "#8FD0F2", x + ((time / 120 + row * 7) % 20), shore + 3 + row * 6, 8, 1);
+  if (!night) { // a dolphin leaping across the water
+    const x = ((time / 45) % (w + 60)) - 30, jump = Math.sin((time / 45) / 18), y = shore + 9 - Math.max(0, jump) * 16;
+    if (jump > -0.15) {
+      const body = "#5D7E9E";
+      r(body, x + 4, y, 12, 5); r(body, x + 7, y - 2, 7, 2); r(body, x + 8, y - 4, 3, 2); // back and fin
+      r(body, x + 16, y + 1, 4, 3); r(body, x + 20, y + 2, 3, 1); // head and nose
+      r(body, x + 1, y + 2, 3, 2); r(body, x - 1, y, 2, 3); r(body, x - 1, y + 4, 2, 2); // tail
+      r("#D6E6F2", x + 7, y + 4, 10, 1); r("#10202E", x + 17, y + 2, 1, 1);
+    } else r("#D6F0FF", x + 6, shore + 8, 8, 1);
+  }
+  r(night ? "#6E6552" : "#F2D998", 0, sand, w, h - sand);
+  for (let i = 0; i < 90; i++) r(night ? "#57503F" : "#DDBD72", (i * 47) % w, sand + 3 + ((i * 29) % Math.max(1, h - sand - 4)), 2, 1);
   // palm tree
-  for (let i = 0; i < 12; i++) r("#8A5A32", 140 + Math.floor(i / 4), sand + 2 - i * 3, 4, 3);
-  const sway = Math.round(Math.sin(time / 900)), top = sand - 34;
+  const palm = w - 20;
+  for (let i = 0; i < 12; i++) r(night ? "#4A3526" : "#8A5A32", palm + Math.floor(i / 4), sand + 2 - i * 3, 4, 3);
+  const sway = Math.round(Math.sin(time / 900)), crown = sand - 34;
   for (const [dx, dy] of [[-1, 0], [1, 0], [-1, 1], [1, 1], [0, -1]])
-    for (let i = 0; i < 6; i++) r("#2E8B57", 143 + dx * i * 2 + sway, top + dy * i + (dy < 0 ? -i : 0), 5, 3);
+    for (let i = 0; i < 6; i++) r(night ? "#1F5138" : "#2E8B57", palm + 3 + dx * i * 2 + sway, crown + dy * i + (dy < 0 ? -i : 0), 5, 3);
+  if (night) { // a raccoon walking along the beach
+    const x = ((time / 80) % (w + 50)) - 25, y = sand + 3, step = Math.floor(time / 200) % 2;
+    const fur = "#A7ADB8", dark = "#23262E", pale = "#E6E8EC";
+    r(fur, x + 1, y + 2, 3, 3); r(dark, x + 2, y + 2, 1, 3); r(fur, x - 2, y, 4, 3); r(dark, x - 1, y, 2, 3); // striped tail
+    r(fur, x + 4, y + 3, 12, 6); // body
+    r(fur, x + 14, y + 1, 8, 7); r(dark, x + 14, y - 1, 2, 2); r(dark, x + 20, y - 1, 2, 2); // head and ears
+    r(pale, x + 15, y + 2, 7, 1); r(dark, x + 15, y + 3, 7, 2); r(pale, x + 17, y + 3, 1, 1); r(pale, x + 20, y + 3, 1, 1); // mask
+    r(pale, x + 20, y + 5, 3, 2); r(dark, x + 22, y + 5, 1, 1);
+    for (const leg of [5, 8, 12, 15]) r(dark, x + leg + ((leg % 2) === step ? 1 : 0), y + 9, 2, 3);
+  }
 }
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-paint(0);
-if (still) addEventListener("resize", () => paint(0));
+paint(still ? 2500 : 0);
+if (still) addEventListener("resize", () => paint(2500));
 else setInterval(() => paint(performance.now()), 100);
 
 for (const button of document.querySelectorAll("[data-open]"))
