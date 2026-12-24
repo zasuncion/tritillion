@@ -161,7 +161,7 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-let round, results, rejected, deadline, ticker;
+let round, results, rejected, deadline, ticker, pending;
 
 function show(id) {
   for (const s of ["start", "round", "end"]) $(s).hidden = s !== id;
@@ -184,6 +184,7 @@ function reveal(answered) {
 function newGame() { round = 0; results = []; rejected = []; $("score").textContent = 0; show("round"); startRound(); }
 
 function startRound() {
+  pending = null;
   reveal(false);
   drawTrack(round, round);
   $("count").textContent = `Prompt ${round + 1} of ${GAME.length}`;
@@ -271,13 +272,20 @@ $("form").addEventListener("submit", (event) => {
   if (Date.now() >= deadline) return tick();
   const typed = $("guess").value.trim();
   if (!typed) return;
+  // Second Enter on the same misspelling: fix it in the box, but don't submit yet.
+  if (pending?.typed === typed) {
+    $("guess").value = pending.name;
+    $("guess").select();
+    $("message").textContent = `Changed to ${pending.name}. Press Enter to answer, or type something else.`;
+    pending = null;
+    return;
+  }
+  pending = null;
   const found = match(GAME[round], typed);
   if (found.exact) return finish(found.exact);
   if (found.suggestions?.length === 1) {
-    // Fix the spelling in the box. The player still has to submit it.
     const [name] = found.suggestions[0];
-    $("guess").value = name;
-    $("guess").select();
+    pending = { typed, name };
     $("message").textContent = `Did you mean ${name}? Press Enter to answer, or type something else.`;
   } else if (found.suggestions) {
     $("message").textContent = `Did you mean: ${found.suggestions.map((a) => a[0]).join(", ")}? Type the one you want.`;
@@ -288,7 +296,7 @@ $("form").addEventListener("submit", (event) => {
   }
 });
 
-// Holding Enter down must not submit the corrected answer by itself.
+// Holding Enter down must not skip past the suggestion.
 $("guess").addEventListener("keydown", (event) => { if (event.repeat && event.key === "Enter") event.preventDefault(); });
 $("next").addEventListener("click", () => (++round < GAME.length ? startRound() : showResults()));
 $("startForm").addEventListener("submit", (event) => {
