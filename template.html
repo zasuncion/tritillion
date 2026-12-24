@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tritillion</title>
 <style>
+__FONTS__
   :root { --navy: #182B49; --gold: #FFCD00; --blue: #1D6FD1; --surface: #fff; --soft: #F1F3F7; --text: #182B49; --muted: #55617a; --line: #182B49; --done: #2B5C9E; --grey: #C5C9D0; --red: #C62828; }
   :root.dark { --surface: #16233B; --soft: #22324F; --text: #EAF0FF; --muted: #AFBCD6; --line: #8DA2C8; --done: #5B93E0; --grey: #46546F; --red: #FF8A80; color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #7EC8F0; color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+  body { margin: 0; background: #7EC8F0; color: var(--text); font: 22px/1.25 "Pixel Text", monospace; font-synthesis: none; }
+  #chart text { font-family: "Pixel Text", monospace; }
   .dark body { background: #0B1430; }
   [hidden] { display: none !important; }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; }
   .screen { max-width: 560px; margin: 0 auto; padding: 16px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-  button, input:not([type="range"]) { font: inherit; border-radius: 12px; border: 2px solid var(--line); padding: 12px 16px; }
+  button, input:not([type="range"]) { font: inherit; line-height: 1.2; border-radius: 12px; border: 2px solid var(--line); padding: 12px 16px; }
   input:not([type="range"]) { width: 100%; background: var(--surface); color: var(--text); }
   input::placeholder { color: #9AA1AC; opacity: 1; }
   button { cursor: pointer; font-weight: 800; background: var(--gold); color: var(--navy); }
@@ -24,13 +26,19 @@
   .corner div { display: flex; gap: 8px; }
   .icon { width: 46px; height: 46px; padding: 0; background: var(--surface); display: grid; place-items: center; }
   .icon svg { width: 24px; height: 24px; fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  h1 { margin: 32px 0 8px; text-align: center; font-size: clamp(2.6rem, 13vw, 4.8rem); font-weight: 900; letter-spacing: .02em;
-       color: var(--gold); -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; }
+  #trident { display: block; width: 68px; height: auto; margin: 14px auto 0; image-rendering: pixelated; shape-rendering: crispEdges; }
+  h1 { margin: 26px 0 24px; text-align: center; font: 400 clamp(1.7rem, 8.4vw, 2.6rem)/1.2 "Pixel Title", monospace; white-space: nowrap; }
+  h1 span { display: inline-block; color: var(--gold); text-shadow: -3px 0 var(--navy), 3px 0 var(--navy), 0 -3px var(--navy), 0 3px var(--navy), -3px -3px var(--navy), 3px -3px var(--navy), -3px 3px var(--navy), 3px 3px var(--navy), 6px 8px #0006;
+             animation: wave 4.5s ease-in-out infinite; }
+  @keyframes wave { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-5px); } }
   .tagline { text-align: center; margin: 0 auto; max-width: 22em; background: var(--surface); border-radius: 12px; padding: 8px 14px; }
   .bottom { margin-top: auto; }
-  #startForm input { margin-bottom: 10px; }
-  .start { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 18px; }
-  .key { display: inline-block; background: #fff; color: #111; border: 3px solid #000; border-bottom-width: 9px; border-radius: 12px; padding: 3px 14px; font: 900 1rem/1.3 Arial, system-ui, sans-serif; }
+  #startForm { width: min(92%, 380px); margin-left: auto; margin-right: auto; }
+  #startForm input { margin-bottom: 14px; font-size: clamp(16px, 4.6vw, 19px); padding-left: 12px; padding-right: 8px; }
+  .start { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 14px 16px 18px; font-size: 1.3rem; white-space: nowrap; }
+  button.start { background: var(--gold); color: var(--navy); border: 4px solid var(--navy); animation: beckon 1.8s ease-in-out infinite; }
+  @keyframes beckon { 0%, 100% { box-shadow: 0 6px 0 var(--navy), 0 0 0 0 #ffcd0000; } 50% { box-shadow: 0 6px 0 var(--navy), 0 0 22px 8px #ffcd00cc; } }
+  .key { display: inline-block; background: #fff; color: #111; border: 3px solid #000; border-bottom-width: 9px; border-radius: 12px; padding: 3px 14px; font: 400 1.05rem/1.2 "Pixel Text", monospace; }
   button.key { cursor: pointer; padding: 0 10px; border: 3px solid #000; border-bottom-width: 9px; background: #fff; color: #111; }
 
   /* menu boxes: only as tall as their contents */
@@ -53,29 +61,29 @@
   .switch button[aria-pressed="true"] { background: var(--gold); color: var(--navy); }
   .slider { display: block; text-align: left; font-weight: 800; margin: 10px 0; }
   .slider output { float: right; }
-  .slider input { width: 100%; accent-color: var(--done); margin-top: 8px; }
-  .note { font-size: .85rem; color: var(--muted); }
+  .slider input { display: block; width: calc(100% - 12px); margin: 8px 6px 0; accent-color: var(--done); }
+  .note { font-size: 1rem; color: var(--muted); }
   .ladder { list-style: none; padding: 0; margin: 8px 0 0; text-align: left; }
   .ladder li { border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; color: var(--navy); }
   .ladder b { display: flex; justify-content: space-between; gap: 8px; text-transform: uppercase; }
-  .ladder span { font-size: .85rem; }
+  .ladder span { font-size: .95rem; }
 
   /* playing screen */
-  .top { display: flex; gap: 12px; align-items: flex-start; }
+  .top { margin-top: 10px; display: flex; gap: 12px; align-items: flex-start; }
   .track { flex: 1; display: flex; gap: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 5px; }
   .track span { flex: 1; height: 12px; border-radius: 4px; background: var(--grey); }
   .track span.done { background: var(--done); }
   .track span.now { animation: pulse 1.8s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { background: var(--grey); } 50% { background: var(--done); } }
   .score { background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 2px 12px 4px; text-align: center; min-width: 76px; }
-  .score small { display: block; font-weight: 800; font-size: .7rem; letter-spacing: .1em; }
+  .score small { display: block; font-weight: 800; font-size: .9rem; letter-spacing: .1em; }
   .score b { font-size: 1.5rem; }
   .stage { margin: auto 0; padding: 20px 0; }
   .panel { background: var(--surface); border: 2px solid #182B4955; border-radius: 18px; padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .panel h2 { margin: 0; font-size: 1.7rem; line-height: 1.25; }
-  .example { display: block; font-size: .95rem; font-weight: 600; margin-top: 6px; color: var(--muted); }
-  #count { color: var(--red); font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
-  .hint { font-size: .72rem; font-weight: 800; letter-spacing: .1em; }
+  .example { display: block; font-size: 1.05rem; font-weight: 600; margin-top: 6px; color: var(--muted); }
+  #count { color: var(--red); font-weight: 800; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; }
+  .hint { font-size: .9rem; font-weight: 800; letter-spacing: .1em; }
   #rTier { font-size: 1.8rem; font-weight: 900; text-transform: uppercase; border-radius: 99px; padding: 2px 18px; color: var(--navy); }
   #rPoints { font-size: 1.5rem; font-weight: 900; }
   #quip { background: var(--soft); border-radius: 10px; padding: 8px 12px; font-size: .85rem; max-width: 26em; }
@@ -83,8 +91,8 @@
   #answering { background: var(--surface); border-radius: 16px; padding: 10px; }
   .row { display: flex; gap: 8px; align-items: stretch; }
   .row .grow { flex: 1; min-width: 0; }
-  #guess { padding: 12px 6px; font-size: 16px; }
-  #guess::placeholder { font-size: clamp(12px, 3.45vw, 16px); }
+  #guess { padding: 12px 6px; font-size: 19px; }
+  #guess::placeholder { font-size: clamp(15px, 4.2vw, 19px); }
   .clock { position: relative; width: 52px; height: 52px; flex: none; align-self: center; }
   .clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .clock circle { fill: var(--surface); stroke: var(--grey); stroke-width: 10; }
@@ -95,8 +103,9 @@
   #message { text-align: center; font-weight: 600; margin: 8px 0 0; }
   #message:empty { margin: 0; }
   #next { display: block; width: 50%; margin: 0 auto; }
-  #warning { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 36px 10px #e5393566; animation: warn 1.4s ease-in-out infinite; }
+  #warning { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 80px 30px #e53935aa; animation: warn 1.4s ease-in-out infinite; }
   @keyframes warn { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+  .report { display: block; text-align: center; text-decoration: none; background: var(--gold); color: var(--navy); border: 2px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 6px; }
 
   /* end screen */
   #who { align-self: center; background: var(--surface); border-radius: 99px; padding: 2px 14px; font-weight: 800; }
@@ -105,11 +114,11 @@
   .card { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
   .card small { display: block; color: var(--muted); }
   #chart { display: block; width: 100%; height: auto; }
-  #chart text { fill: var(--muted); font-size: 10px; }
+  #chart text { fill: var(--muted); font-size: 13px; }
   #chart .curve { fill: none; stroke: var(--done); stroke-width: 2.5; stroke-linejoin: round; }
   #chart .you { stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 4 3; }
   #chart .dot { fill: var(--red); }
-  #chart text.youLabel { fill: var(--red); font-weight: 800; font-size: 11px; }
+  #chart text.youLabel { fill: var(--red); font-size: 15px; }
   .pick { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 4px 0 8px; font-weight: 800; font-size: 1.15rem; }
   .tier { border-radius: 99px; padding: 2px 10px; font-size: .8rem; font-weight: 800; white-space: nowrap; color: var(--navy); }
   .t0 { background: #E4E6EA; } .t10 { background: #D9D2C5; } .t30 { background: #CFE8CF; } .t60 { background: #CBE4FF; } .t85 { background: #E6D6FA; } .t100 { background: var(--gold); }
@@ -126,21 +135,22 @@
   /* laptops and tablets held sideways: use the whole width */
   @media (min-width: 900px) {
     .screen { max-width: none; padding: 24px 32px; }
-    h1 { font-size: 7rem; margin-top: 24px; }
+    h1 { font-size: 5.5rem; margin: 34px 0; }
+    #trident { width: 96px; }
     .tagline { font-size: 1.2rem; max-width: 34em; }
-    #startForm, .stage, .controls { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+    .stage, .controls { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
     .stage { margin-top: auto; margin-bottom: auto; }
     .panel { padding: 32px; }
     .panel h2 { font-size: 2.4rem; }
-    .track span { height: 18px; }
-    .score { min-width: 120px; }
-    #guess::placeholder { font-size: 16px; }
+    .top { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
+    .track span { height: 14px; }
+    #guess::placeholder { font-size: 19px; }
     #end:not([hidden]) { display: grid; max-width: 1200px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 28px; align-content: start; align-items: start;
       grid-template-areas: "summary results" "ladder results" "missed results" "again results" ". results"; }
     .summary { grid-area: summary; } #results { grid-area: results; } .ladderCard { grid-area: ladder; } #missed { grid-area: missed; } #again { grid-area: again; }
     #results .card:first-child { margin-top: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, dialog[open], h1 span, button.start { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -153,7 +163,8 @@
       <button class="icon" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></button>
     </div>
   </div>
-  <h1>TRITILLION</h1>
+  <svg id="trident" viewBox="-1 -1 15 17" aria-hidden="true"><g stroke="#0E2A3A" stroke-width=".7"><rect x="6" y="0" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="1" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="2" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="2" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="12" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="12" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="3" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="10" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="4" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="8" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="9" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="9" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="10" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="11" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="12" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="13" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="14" width="1" height="1" fill="#1FA5A0"/></g><g><rect x="6" y="0" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="1" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="1" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="2" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="2" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="2" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="11" y="3" width="1" height="1" fill="#E9FFFB"/><rect x="12" y="3" width="1" height="1" fill="#1FA5A0"/><rect x="0" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="4" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="12" y="4" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="5" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="5" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="6" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="6" width="1" height="1" fill="#1FA5A0"/><rect x="1" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="3" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="10" y="7" width="1" height="1" fill="#E9FFFB"/><rect x="11" y="7" width="1" height="1" fill="#1FA5A0"/><rect x="2" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="4" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="8" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="9" y="8" width="1" height="1" fill="#E9FFFB"/><rect x="10" y="8" width="1" height="1" fill="#1FA5A0"/><rect x="3" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="4" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="9" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="8" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="9" y="9" width="1" height="1" fill="#1FA5A0"/><rect x="5" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="10" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="10" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="11" width="1" height="1" fill="#E9FFFB"/><rect x="6" y="12" width="1" height="1" fill="#E9FFFB"/><rect x="5" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="13" width="1" height="1" fill="#E9FFFB"/><rect x="7" y="13" width="1" height="1" fill="#1FA5A0"/><rect x="6" y="14" width="1" height="1" fill="#1FA5A0"/></g></svg>
+  <h1 aria-label="Tritillion"><span aria-hidden="true" style="animation-delay:-3.0s">T</span><span aria-hidden="true" style="animation-delay:-2.7s">R</span><span aria-hidden="true" style="animation-delay:-2.4s">I</span><span aria-hidden="true" style="animation-delay:-2.1s">T</span><span aria-hidden="true" style="animation-delay:-1.8s">I</span><span aria-hidden="true" style="animation-delay:-1.5s">L</span><span aria-hidden="true" style="animation-delay:-1.2s">L</span><span aria-hidden="true" style="animation-delay:-0.9s">I</span><span aria-hidden="true" style="animation-delay:-0.6s">O</span><span aria-hidden="true" style="animation-delay:-0.3s">N</span></h1>
   <p class="tagline">7 prompts. 25 seconds each. Rarer answers help you climb higher.</p>
   <form id="startForm" class="bottom">
     <input id="name" maxlength="20" autocomplete="nickname" placeholder="Add your name to join the leaderboard!" aria-label="Your name">
@@ -165,11 +176,17 @@
 <dialog id="faq"><h2>FAQ</h2><div class="body"><details class="faq"><summary>What is Tritillion?</summary><p>Tritillion is Krillion for UC San Diego. Krillion is a word game where you answer open-ended prompts, and the less obvious your correct answer is, the more points it earns. Tritillion does that with campus life: 7 prompts, 25 seconds each.</p></details><details class="faq"><summary>I found a bug or my answer didn’t work. Where can I report it?</summary><p><a href="https://github.com/zasuncion/tritillion/issues" target="_blank" rel="noopener">Tell us on GitHub</a>. Include the prompt and exactly what you typed. You’ll need a free GitHub account.</p></details><details class="faq"><summary>How are answers chosen and rarity decided?</summary><p>Answer lists are gathered from public sources, such as UCSD’s catalog, dining, student org, major and classroom pages, the Stuart Collection and Wikipedia’s Sun God Festival page. Rarity is decided by the game’s creator, with class tiers based on how many students enrolled.</p></details><details class="faq"><summary>Does Tritillion work on mobile?</summary><p>Yes.</p></details></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="share"><h2>Share</h2><div class="body"><p>Know a Triton who thinks they know campus?</p><button id="shareButton">SHARE TRITILLION</button><p id="shareNote" aria-live="polite"></p></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="tierlist"><h2>Tier list</h2><div class="body"><p class="note">Every correct answer scores. The fewer people who would think of it, the higher you climb.</p><ul class="ladder"></ul></div><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="connect"><h2>Connect with us</h2><div class="body"><p class="credit"><a href="https://www.linkedin.com/in/zinadine-asuncion/" target="_blank" rel="noopener">Zinadine Asuncion</a><br><span class="note">Creator: concept, answer lists, tiers and design</span></p><p class="credit"><a href="https://www.linkedin.com/in/christopher-zhen-78617530a/" target="_blank" rel="noopener">Christopher Zhen</a><br><span class="note">Sound design</span></p></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="connect"><h2>Connect with us</h2><div class="body"><p class="credit"><a href="https://www.linkedin.com/in/zinadine-asuncion/" target="_blank" rel="noopener">Zed</a><br><span class="note">Creator: concept, answer lists, tiers and design</span></p><p class="credit"><a href="https://www.linkedin.com/in/christopher-zhen-78617530a/" target="_blank" rel="noopener">Chris</a><br><span class="note">Sound design</span></p></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="sound"><h2>Sound</h2><div class="body"><label class="slider">Background music<output></output><input type="range" min="0" max="100" data-volume="music"></label><label class="slider">Sound FX<output></output><input type="range" min="0" max="100" data-volume="fx"></label><p class="note">Sounds are coming soon.</p></div><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="settings"><h2>Settings</h2><div class="body"><div class="setting"><span><b>Answer corrections</b><small>Preview corrected answers before scoring. Off accepts them immediately.</small></span><span class="switch" data-setting="corrections" role="group" aria-label="Answer corrections"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="setting"><span><b>Clear refused entries</b><small>Empty the answer box after a failed attempt.</small></span><span class="switch" data-setting="clear" role="group" aria-label="Clear refused entries"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div><div class="setting"><span><b>Dark mode</b><small>Toggle night mode.</small></span><span class="switch" data-setting="dark" role="group" aria-label="Dark mode"><button type="button" data-on="1">ON</button><button type="button" data-on="0">OFF</button></span></div></div><form method="dialog"><button>Close</button></form></dialog>
 
 <section id="round" class="screen" hidden>
+  <div class="corner">
+    <button class="icon" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div>
+      <button class="icon" data-open="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+    </div>
+  </div>
   <div class="top">
     <div class="track" id="track" role="img"></div>
     <div class="score"><small>SCORE</small><b id="score">0</b></div>
@@ -385,8 +402,13 @@ function showResults() {
   }));
   $("missed").replaceChildren();
   if (rejected.length) {
-    const box = el("details", undefined, "card");
-    box.append(el("summary", "Rejected guesses (send these to the game maker)"), el("pre", rejected.join("\n")));
+    const box = el("div", undefined, "card"), link = el("a", "Tell us on GitHub", "report"), list = el("details");
+    const body = `These answers were rejected:\n\n${rejected.join("\n")}`.slice(0, 3000);
+    link.href = `https://github.com/zasuncion/tritillion/issues/new?title=${encodeURIComponent("Rejected answers")}&body=${encodeURIComponent(body)}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+    list.append(el("summary", "Rejected guesses"), el("pre", rejected.join("\n")));
+    box.append(el("p", "Should one of your answers have counted?"), link, list);
     $("missed").append(box);
   }
   show("end");
@@ -486,10 +508,23 @@ for (const slider of document.querySelectorAll("[data-volume]")) {
   draw();
 }
 
+// The backdrop keeps its full size when a phone keyboard shrinks the window.
+const touch = matchMedia("(pointer: coarse)").matches;
+let viewW = innerWidth, viewH = innerHeight;
+function viewport() {
+  if (!touch || innerWidth !== viewW) [viewW, viewH] = [innerWidth, innerHeight];
+  else viewH = Math.max(viewH, innerHeight);
+  const style = $("scene").style;
+  style.width = `${viewW}px`;
+  style.height = `${viewH}px`;
+  return [viewW, viewH];
+}
+
 // Pixel-art backdrop: sky, sun or moon, the library, ocean and sand.
 function paint(time) {
   const canvas = $("scene"), c = canvas.getContext("2d"), night = settings.dark;
-  const w = innerWidth > innerHeight ? 320 : 160, h = Math.max(100, Math.round(w * innerHeight / innerWidth));
+  const [vw, vh] = viewport();
+  const w = vw > vh ? 320 : 160, h = Math.max(100, Math.round(w * vh / vw));
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   const r = (color, x, y, wide, tall) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), wide, tall); };
