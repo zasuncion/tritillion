@@ -370,7 +370,7 @@ function startRound() {
   $("message").textContent = "";
   $("guess").value = "";
   $("guess").disabled = $("submit").disabled = false;
-  $("guess").focus();
+  if (!touch) $("guess").focus(); // on phones the keyboard waits until the box is tapped
   deadline = Date.now() + READ_MS + SECONDS * 1000;
   ticker = setInterval(tick, 100);
   tick();
