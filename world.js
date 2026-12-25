@@ -314,13 +314,6 @@ const SCENES = [
     for (const side of [-1, 1]) { tree(x + side * 138, y - 8, .95); tree(x + side * 112, y - 14, .7, true); }
     r(grass, x - 130, y - 17, 260, 17); r(tuft, x - 130, y - 17, 260, 1);
     for (let i = 0; i < 180; i++) r(tuft, x - 128 + (i * 37) % 255, y - 15 + (i * 7) % 13, .5, 2);
-    const stone = night ? "#6C7690" : "#B9C0CF", cy = y - 72, gold = "#FFCD00", deep = "#E89B12";
-    r(stone, x - 8, y - 50, 16, 40); r("#00000030", x + 3, y - 50, 5, 40); r(stone, x - 15, y - 12, 30, 5); r(stone, x - 12, y - 54, 24, 4);
-    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t / 6000, long = i % 2 ? 29 : 35; poly(i % 2 ? deep : gold, [[x + Math.cos(a - .17) * 18, cy + Math.sin(a - .17) * 18], [x + Math.cos(a) * long, cy + Math.sin(a) * long], [x + Math.cos(a + .17) * 18, cy + Math.sin(a + .17) * 18]]); }
-    disc(deep, x, cy, 20); disc(gold, x, cy, 17); disc("#FFE680", x - 5, cy - 6, 5);
-    for (const dx of [-7, 4]) { r("#7A4B10", x + dx, cy - 4, 3, 4); r("#FFFFFF", x + dx + 1.5, cy - 3.5, 1, 1); }
-    for (let dx = -8; dx <= 8; dx += .5) r("#7A4B10", x + dx, cy + 9 - (dx / 8) ** 2 * 4, .5, 1.5);
-    disc("#FF9A4D", x - 11, cy + 3, 2); disc("#FF9A4D", x + 11, cy + 3, 2);
     for (const [dx, col] of [[-82, "#FF5D8F"], [62, "#7FBCFF"]]) { r(col, x + dx - 6, y - 9, 30, 5); r("#ffffff66", x + dx - 6, y - 7, 30, .5); person(x + dx, y - 9, t, { n: dx > 0 ? 5 : 1, style: dx > 0 ? "curly" : "long", still: true }); }
     const toss = (Math.sin(t / 900) + 1) / 2; person(x - 44, y, t, { n: 2, cheer: true, still: true }); facing(true, x + 30, y, t, { n: 0, cheer: true, still: true });
     disc("#FFFFFF", x - 28 + toss * 56, y - 24 - Math.sin(toss * Math.PI) * 9, 2.5);
@@ -482,10 +475,6 @@ function paint(t, dark, still) {
     r(night ? "#6B7490" : "#D9DCE5", x, y - 3, 1, 14); r(night ? "#4A536E" : "#AEB4C4", x, y + 11, 1, 3); // campus path
     if (u % 28 < 1) r(night ? "#4A536E" : "#AEB4C4", x, y - 3, 1, 14);
     for (let k = 0; k < 4; k++) if ((u * 7 + k * 31) % 23 === 0) r(night ? "#57503F" : "#DDBD72", x, y + 18 + ((u * 13 + k * 47) % Math.max(1, h - y - 18)), 1, 1);
-  }
-  for (let n = Math.floor((cam - w) / 190); n * 190 - cam < w + 60; n++) { // palms and shells pass in the foreground
-    const x = n * 190 + 95 - cam + w / 2, y = path + drop(x);
-    const sx = x + 60; r("#E8825A", sx, y + 30, 7, 1); r("#E8825A", sx + 3, y + 27, 1, 7); r("#E8825A", sx + 2, y + 29, 3, 3);
   }
   if (night) { // bioluminescent patches, like the glowing tides off La Jolla
     const glowing = (x) => Math.max(0, Math.sin((x + cam) / 41 + t / 1900) + Math.sin((x + cam) / 17 - t / 1300) + .1);
