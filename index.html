@@ -630,15 +630,6 @@ const SCENES = [
     tree(x - 142, y, .8); tree(x + 142, y, .9);
     person(x - 70, y, t, { n: 1, style: "long", cheer: true, shirt: "#FFFFFF", pants: "#182B49", still: true }); person(x + 58, y, t, { n: 4, style: "bun", cheer: true, shirt: "#FFFFFF", pants: "#182B49", still: true });
   },
-  (x, y, t) => { // Sun God Lawn
-    const grass = night ? "#1F4A36" : "#63B356", tuft = night ? "#2C6348" : "#84CB6E";
-    for (const side of [-1, 1]) { tree(x + side * 138, y - 8, .95); tree(x + side * 112, y - 14, .7, true); }
-    r(grass, x - 130, y - 17, 260, 17); r(tuft, x - 130, y - 17, 260, 1);
-    for (let i = 0; i < 180; i++) r(tuft, x - 128 + (i * 37) % 255, y - 15 + (i * 7) % 13, .5, 2);
-    for (const [dx, col] of [[-82, "#FF5D8F"], [62, "#7FBCFF"]]) { r(col, x + dx - 6, y - 9, 30, 5); r("#ffffff66", x + dx - 6, y - 7, 30, .5); person(x + dx, y - 9, t, { n: dx > 0 ? 5 : 1, style: dx > 0 ? "curly" : "long", still: true }); }
-    const toss = (Math.sin(t / 900) + 1) / 2; person(x - 44, y, t, { n: 2, cheer: true, still: true }); facing(true, x + 30, y, t, { n: 0, cheer: true, still: true });
-    disc("#FFFFFF", x - 28 + toss * 56, y - 24 - Math.sin(toss * Math.PI) * 9, 2.5);
-  },
   (x, y, t) => { // Sun God Festival
     r("#2B2350", x - 108, y - 112, 216, 92); r("#4B3B72", x - 108, y - 26, 216, 26); r("#8DA2C8", x - 116, y - 122, 232, 9);
     for (const p of [-116, 108]) for (let i = 0; i < 112; i += 8) { r("#8DA2C8", x + p, y - 113 + i, 8, 2); r("#6B7A99", x + p + (i % 16 ? 0 : 6), y - 113 + i, 2, 8); }
@@ -731,7 +722,7 @@ function paint(t, dark, still) {
   const w = vw > vh ? 480 : 270, h = Math.max(150, Math.round(w * vh / vw));
   if (w !== W || h !== H) { W = w; H = h; canvas.width = w * 2; canvas.height = h * 2; }
   c.setTransform(2, 0, 0, 2, 0, 0);
-  const gap = Math.max(440, w), leg = POINTS_PER_STOP, loop = 9;
+  const gap = Math.max(440, w), leg = POINTS_PER_STOP;
   let tier = 0, progress = 1, moving = false;
   if (move) {
     progress = Math.max(0, Math.min(1, (t - move.start) / move.ms));
@@ -815,7 +806,7 @@ function paint(t, dark, still) {
   const front = c; c = layer.getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, wide, h);
   SCENES.forEach((scene, i) => {
     let x = w / 2 + i * gap - cam;
-    x = ((((x + gap * 4) % (gap * 9)) + gap * 9) % (gap * 9)) - gap * 4; // the route loops
+    x = ((((x + gap * 4) % (gap * SCENES.length)) + gap * SCENES.length) % (gap * SCENES.length)) - gap * 4; // the route loops
     if (x > -300 && x < w + 300) scene(Math.round(x + edge), path - 2, t);
   });
   c = front;
