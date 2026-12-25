@@ -1,5 +1,5 @@
 data = open("questions.json").read().replace("</", "<\\/")
 page = open("template.html").read()
-page = page.replace("__MATCH__", open("match.js").read()).replace("__DATA__", data)
+page = page.replace("__MATCH__", open("match.js").read()).replace("__WORLD__", open("world.js").read()).replace("__DATA__", data)
 page = page.replace("__FONTS__", open("fonts.css").read())
 open("index.html", "w").write(page)
