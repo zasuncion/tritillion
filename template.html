@@ -79,17 +79,17 @@ __FONTS__
   .score { grid-area: score; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 2px 12px 4px; text-align: center; min-width: 76px; }
   .score small { display: block; font-weight: 800; font-size: .9rem; letter-spacing: .1em; }
   .score b { font-size: 1.5rem; }
-  .stage { margin: 0 0 auto; padding: 16px 0; }
+  .stage { margin: auto 0; padding: 12px 0; }
   .panel { background: var(--surface); border: 2px solid #182B4955; border-radius: 18px; padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .panel h2 { margin: 0; font-size: 1.7rem; line-height: 1.25; }
   .example { display: block; font-size: 1.05rem; font-weight: 600; margin-top: 6px; color: var(--muted); }
   #count { color: var(--red); font-weight: 800; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; }
-  #ready { background: var(--navy); color: var(--gold); border-radius: 99px; padding: 2px 16px; font-size: 1.3rem; }
+  #ready { align-self: center; margin-bottom: 10px; background: var(--navy); color: var(--gold); border-radius: 99px; padding: 2px 16px; font-size: 1.3rem; }
   #ready:empty { display: none; }
   .hint { font-size: .9rem; font-weight: 800; letter-spacing: .1em; }
   #rTier { font-size: 1.8rem; font-weight: 900; text-transform: uppercase; border-radius: 99px; padding: 2px 18px; color: var(--navy); }
   #rPoints { font-size: 1.5rem; font-weight: 900; }
-  #quip { background: var(--surface); border: 3px solid var(--gold); box-shadow: 0 5px 0 #182B4966, 0 8px 16px #0005; margin: 4px 0 6px; border-radius: 10px; padding: 8px 12px; font-size: .85rem; max-width: 26em; }
+  #quip { background: var(--surface); border: 3px solid var(--gold); box-shadow: 0 5px 0 #182B4966, 0 8px 16px #0005; margin: 4px 0 6px; border-radius: 10px; padding: 8px 12px; font-size: 1.05rem; max-width: 26em; }
   .controls { min-height: 130px; display: flex; flex-direction: column; justify-content: flex-end; }
   #answering { background: var(--surface); border-radius: 16px; padding: 10px; }
   .row { display: flex; gap: 8px; align-items: stretch; }
@@ -129,8 +129,9 @@ __FONTS__
   /* end screen */
   #who { align-self: center; background: var(--surface); border-radius: 99px; padding: 2px 14px; font-weight: 800; }
   .total { text-align: center; font: 400 3.6rem/1.2 "Pixel Title", monospace; color: var(--gold); text-shadow: -4px 0 var(--navy), 4px 0 var(--navy), 0 -4px var(--navy), 0 4px var(--navy), -4px -4px var(--navy), 4px -4px var(--navy), -4px 4px var(--navy), 4px 4px var(--navy); }
-  .totals { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 8px; }
-  #distance { background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 2px 12px; font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
+  .totals { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 10px; margin: 18px 0 8px; }
+  .total { grid-column: 2; }
+  #distance { justify-self: end; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 2px 8px; font-size: 1.3rem; font-weight: 800; white-space: nowrap; }
   .summary { display: flex; flex-direction: column; }
   #end .corner { margin-bottom: 10px; }
   .card { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
@@ -161,10 +162,10 @@ __FONTS__
     #trident { width: 96px; }
     .tagline { font-size: 1.2rem; max-width: 34em; }
     .stage, .controls { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
-    .stage { margin-top: 0; margin-bottom: auto; }
+    .stage { margin-top: auto; margin-bottom: auto; }
     .panel { padding: 32px; }
     .panel h2 { font-size: 2.4rem; }
-    .top { grid-template-columns: 76px minmax(0, 1fr) 76px; grid-template-areas: "menu track sound" ". . score"; }
+    .top { grid-template-columns: 46px 1fr minmax(0, 640px) auto 1fr 46px; grid-template-areas: "menu . track score . sound"; }
     .top .track { width: 100%; max-width: 640px; justify-self: center; }
     .toSound { justify-self: end; }
     .track span { height: 14px; }
@@ -218,7 +219,6 @@ __FONTS__
   <div class="stage">
     <div class="panel" id="question">
       <span id="count"></span>
-      <span id="ready" aria-live="polite"></span>
       <h2 id="prompt"></h2>
       <span class="hint">▶ RARER ANSWERS TRAVEL FARTHER ▶</span>
     </div>
@@ -230,6 +230,7 @@ __FONTS__
     </div>
   </div>
   <div class="controls">
+    <span id="ready" aria-live="polite"></span>
     <div id="answering">
       <div class="bar"><div id="fill"></div></div>
       <form id="form" class="row">
@@ -273,7 +274,7 @@ __MATCH__
 __WORLD__
 const SECONDS = 25;
 const TIERS = { 10: "Raccoon", 30: "Geisel", 60: "Fallen Star", 85: "King Triton", 100: "Sun God" };
-const READ_MS = 2000; // time to read the prompt before the clock starts
+const READ_MS = 3000; // time to read the prompt before the clock starts
 const BUFFER_MS = 800; // pause after an answer before TRAVEL works
 const URL_TO_SHARE = "https://zasuncion.github.io/tritillion/";
 const LADDER = [
@@ -296,7 +297,7 @@ const WARNING_SECONDS = 5;
 // Saved choices. A blocked or empty storage just means the defaults.
 const load = (key, fallback) => { try { return localStorage.getItem(`tritillion-${key}`) ?? fallback; } catch { return fallback; } };
 const save = (key, value) => { try { localStorage.setItem(`tritillion-${key}`, value); } catch {} };
-const settings = { corrections: load("corrections", "1") === "1", clear: load("clear", "0") === "1", dark: load("dark", "0") === "1" };
+const settings = { corrections: load("corrections", "1") === "1", clear: load("clear", "0") === "1", dark: false }; // every visit starts in light mode
 
 // Score curve: simulate many players. These odds are ASSUMED, not measured.
 const ODDS = [[0, .10], [10, .40], [30, .25], [60, .13], [85, .08], [100, .04]];
@@ -352,6 +353,7 @@ function drawTrack(done, active) {
 function reveal(answered) {
   clearTimeout(unlock);
   $("warning").hidden = true;
+  $("ready").textContent = "";
   $("question").hidden = $("answering").hidden = answered;
   $("result").hidden = $("next").hidden = !answered;
 }

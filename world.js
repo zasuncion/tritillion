@@ -2,6 +2,8 @@
 const World = (() => {
 const canvas = document.getElementById("scene");
 let c = canvas.getContext("2d");
+const DEPTH = .84; // how much smaller the landmarks are than the walkers
+const layer = document.createElement("canvas");
 const POINTS_PER_STOP = 40; // 400 m between landmarks, so a typical game passes five or six
 let night = false, shown = 0, move = null, W = 0, H = 0, marks = [], sparks = [];
 const q = (v) => Math.round(v * 2) / 2;
@@ -74,7 +76,7 @@ function person(x, y, t, o = {}) {
   const n = o.n || 0, skin = o.skin || pick(SKINS, n), hair = o.hair || pick(HAIRS, n * 5 + 1);
   const style = o.style || pick(["short", "long", "bun", "curly", "short", "long"], n);
   const shirt = o.shirt || pick(SHIRTS, n * 3), pants = o.pants || pick(["#33415C", "#1F2740", "#6C7690", "#8A6B4A"], n);
-  const ride = o.ride, move = o.running || (!ride && !o.still);
+  const ride = o.ride, move = o.running; // nobody marches on the spot
   const step = move ? Math.floor(t / (o.running ? 120 : 260) + n) % 2 : 0;
   if (ride) y -= ride === "ebike" ? 8 : 4;
   if (style === "long") r(hair, x + 1, y - 31, 4, 15);
@@ -116,8 +118,7 @@ function facing(left, x, y, t, o) { // mirror a person who is heading left
   c.save(); c.translate(Math.round(x) + 12, 0); c.scale(-1, 1); person(0, y, t, o); c.restore();
 }
 const RIDERS = [
-  { at: 40, speed: 34, o: { n: 2, ride: "scooter", red: true, pack: true } }, { at: 330, speed: -27, o: { n: 3, ride: "ebike", style: "long" } },
-  { at: 610, speed: 22, o: { n: 5, ride: "skate" } }, { at: 180, speed: 30, o: { n: 4, ride: "scooter" } }, { at: 850, speed: -38, o: { n: 0, ride: "scooter", red: true, glasses: true } },
+  { at: 40, speed: 22, o: { n: 2, ride: "scooter", red: true, pack: true } }, { at: 560, speed: -18, o: { n: 3, ride: "ebike", style: "long" } },
 ];
 function riders(t, cam, w, groundAt) {
   const lap = Math.max(1000, w + 400);
@@ -127,21 +128,21 @@ function riders(t, cam, w, groundAt) {
   }
 }
 function between(n, x, y, t) {
-  const sway = Math.sin(t / 900 + n) * 10;
+  const sway = 0;
   const kind = ((n % 8) + 8) % 8;
   tree(x - 70, y, .55);
   if (kind === 0) { person(x + 46, y, t, { n: 4, skin: SKINS[1], hair: "#B9BEC8", style: "short", glasses: true, jacket: true, shirt: "#7A5C45", pants: "#3A3F52", still: true }); }
   if (kind === 1) { // tour guide in a blue shirt with families behind
     person(x + 34 + sway, y, t, { n: 1, shirt: "#5DE0E6", label: "TOUR GUIDE" }); r("#FFCD00", x + 49 + sway, y - 40, 9, 6); r("#56627E", x + 47 + sway, y - 40, 2, 22);
-    person(x + 10 + sway, y, t, { n: 5, style: "long" }); person(x - 8 + sway, y, t, { n: 0, glasses: true }); person(x - 26 + sway, y, t, { n: 3, style: "bun", shirt: "#8FD68F" });
+    person(x + 10 + sway, y, t, { n: 5, style: "long" }); person(x - 8 + sway, y, t, { n: 0, glasses: true }); person(x - 26 + sway, y, t, { n: 3, style: "bun", shirt: "#8FD68F" }); // the whole tour
     c.save(); c.translate(x - 42 + sway, y); c.scale(.7, .7); person(0, 0, t, { n: 2 }); c.restore();
   }
   if (kind === 2) { person(x + 6, y, t, { skin: "#B57F55", hair: "#8C8F99", style: "short", glasses: true, jacket: true, shirt: "#182B49", pants: "#182B49", still: true, label: "CHANCELLOR KHOSLA" }); person(x - 44 + sway, y, t, { n: 4, pack: true }); person(x + 46, y, t, { n: 1, glasses: true, still: true }); }
-  if (kind === 3) { person(x - 24 + sway, y, t, { n: 3, style: "long" }); person(x + 40 + sway, y, t, { n: 0, glasses: true, pack: true }); }
-  if (kind === 4) { person(x - 36, y, t, { n: 2, style: "bun", still: true }); person(x + 30 + sway, y, t, { n: 0, glasses: true }); }
+  if (kind === 3) { person(x - 24, y, t, { n: 3, style: "long" }); }
+  if (kind === 4) { person(x - 36, y, t, { n: 2, style: "bun" }); }
   if (kind === 5) { const px = x + 10 + sway; person(px, y, t, { n: 3, glasses: true, style: "bun", shirt: "#4C7A5E" }); for (let i = 0; i < 4; i++) r(i % 2 ? "#FFF" : "#D5DAE6", px + 13, y - 19 - i * 2, 9, 2); person(x - 40 + sway, y, t, { n: 4, pack: true }); }
-  if (kind === 6) { person(x + 22 + sway, y, t, { n: 1, glasses: true }); person(x - 34 + sway, y, t, { n: 2, style: "curly", pack: true }); }
-  if (kind === 7) { person(x - 26 + sway, y, t, { n: 5, pack: true }); person(x - 6 + sway, y, t, { n: 0, style: "long" }); }
+  if (kind === 6) { person(x - 34, y, t, { n: 2, style: "curly", pack: true }); }
+  if (kind === 7) { person(x - 6, y, t, { n: 0, style: "long" }); }
 }
 
 
@@ -197,8 +198,8 @@ function merman(x, y, t) { // a painted sea king resting on a rock, waving
 const SCENES = [
   (x, y, t) => { // Geisel
     for (const side of [-1, 1]) {
-      [[84, .8], [112, 1.02], [140, .9], [170, 1.1], [198, .86], [222, .98]].forEach(([d, h], i) => tree(x + side * (d + 8) + (i % 2) * 4, y - 9, h * .86, true));
-      [[92, .72], [124, .94], [158, .78], [190, 1.0]].forEach(([d, h]) => tree(x + side * d, y, h));
+      [[90, .8], [132, 1.02], [176, .9], [218, 1.05]].forEach(([d, h], i) => tree(x + side * (d + 8) + (i % 2) * 4, y - 9, h * .86, true));
+      [[100, .74], [150, .92], [200, .98]].forEach(([d, h]) => tree(x + side * d, y, h));
       for (let d = 76; d < 230; d += 19) shrub(x + side * d, y, .8 + (d % 3) * .15);
     }
     lamp(x - 80, y);
@@ -211,7 +212,7 @@ const SCENES = [
     r(concrete, x - 11, y - 30, 22, 30); r(shade, x + 4, y - 30, 7, 30);
     for (let i = 0; i < 26; i++) { r(concrete, x - 48 + i, y - 52 + i * 2, 5, 4); r(concrete, x + 43 - i, y - 52 + i * 2, 5, 4); }
     for (let i = 0; i < 3; i++) r(concrete, x - 24 - i * 5, y - 6 + i * 2, 48 + i * 10, 2);
-    crow(x - 60 + Math.sin(t / 900) * 9, y - 132, t); crow(x + 40, y - 144 + Math.sin(t / 600) * 4, t);
+    crow(x + 40, y - 144, 0);
     person(x - 66 + Math.sin(t / 2000) * 14, y, t, { n: 0, pack: true }); person(x + 52, y, t, { n: 3, style: "long", glasses: true, still: true });
   },
   (x, y, t) => { // Jacobs Hall: stepped concrete, ribbon windows, the house's perch on the tower
@@ -329,7 +330,7 @@ const SCENES = [
     for (const p of [-116, 108]) for (let i = 0; i < 112; i += 8) { r("#8DA2C8", x + p, y - 113 + i, 8, 2); r("#6B7A99", x + p + (i % 16 ? 0 : 6), y - 113 + i, 2, 8); }
     const colors = ["#FF5D8F", "#FFCD00", "#5DE0E6", "#9B7BFF"];
     for (let i = 0; i < 8; i++) {
-      const col = colors[(i + Math.floor(t / 300)) % 4]; r(col, x - 100 + i * 27, y - 112, 11, 6);
+      const col = colors[(i + Math.floor(t / 1500)) % 4]; r(col, x - 100 + i * 27, y - 112, 11, 6);
       c.globalAlpha = .18; c.fillStyle = col; c.beginPath(); c.moveTo(x - 94 + i * 27, y - 106); c.lineTo(x - 114 + i * 27 + Math.sin(t / 500 + i) * 9, y - 26); c.lineTo(x - 78 + i * 27, y - 26); c.fill(); c.globalAlpha = 1;
     }
     c.font = '12px "Pixel Text"'; c.textAlign = "center"; c.fillStyle = "#FFCD00"; c.fillText("SUN GOD FESTIVAL", x, y - 93);
@@ -337,18 +338,18 @@ const SCENES = [
     person(x - 26, y - 27, t, { skin: "#A56E42", hair: "#14100E", style: "short", beard: "#14100E", shirt: "#10131D", pants: "#1F2740", still: true, label: "DRAKE" });
     r("#22283A", x - 14, y - 50, 3, 5); disc("#C9D0DC", x - 13, y - 51, 2); // mic
     person(x + 16, y - 27, t, { n: 1, style: "long", shirt: "#FFCD00", cheer: true, still: true });
-    for (let i = 0; i < 26; i++) { const up = (Math.floor(t / 250 + i) % 2) * 4, px = x - 112 + i * 9; r(pick(SKINS, i * 5), px - 3, y - 17 - up, 7, 6); r(pick(HAIRS, i), px - 3, y - 19 - up, 7, 3); r(pick(SHIRTS, i * 3), px - 4, y - 11 - up, 9, 11 + up); if (i % 4 === 1) r(pick(SKINS, i * 5), px + 4, y - 22 - up, 2, 12); }
+    for (let i = 0; i < 26; i++) { const up = (Math.floor(t / 800 + i) % 2) * 2, px = x - 112 + i * 9; r(pick(SKINS, i * 5), px - 3, y - 17 - up, 7, 6); r(pick(HAIRS, i), px - 3, y - 19 - up, 7, 3); r(pick(SHIRTS, i * 3), px - 4, y - 11 - up, 9, 11 + up); if (i % 4 === 1) r(pick(SKINS, i * 5), px + 4, y - 22 - up, 2, 12); }
     tree(x - 140, y, .7); tree(x + 140, y, .7);
   },
   (x, y, t) => { // Undie Run
     for (const p of [-96, 90]) r("#182B49", x + p, y - 100, 8, 100);
     r("#182B49", x - 96, y - 114, 194, 22); r("#FFCD00", x - 93, y - 111, 188, 16); c.font = '14px "Pixel Text"'; c.textAlign = "center"; c.fillStyle = "#182B49"; c.fillText("UNDIE RUN", x + 1, y - 98);
-    for (let i = 0; i < 40; i++) r(["#FF5D8F", "#FFCD00", "#5DE0E6", "#8FD68F"][i % 4], x - 110 + ((i * 37) % 220), y - 90 + ((t / 25 + i * 29) % 84), 3, 3);
-    for (let i = 0; i < 7; i++) {
-      const p = (t / 9000 + i / 7) % 1, at = x + (p < .5 ? p * 4 - 1 : 3 - p * 4) * 135;
+    for (let i = 0; i < 14; i++) r(["#FF5D8F", "#FFCD00", "#5DE0E6", "#8FD68F"][i % 4], x - 110 + ((i * 37) % 220), y - 90 + ((t / 25 + i * 29) % 84), 3, 3);
+    for (let i = 0; i < 4; i++) {
+      const p = (t / 14000 + i / 4) % 1, at = x + (p < .5 ? p * 4 - 1 : 3 - p * 4) * 135;
       facing(p >= .5, at, y - (i % 2) * 3, t, { n: i, undies: true, woman: i % 2 === 0, style: i % 2 === 0 ? (i % 4 ? "bun" : "long") : (i % 3 ? "short" : "curly"), running: true, glasses: i === 3 });
     }
-    tree(x - 128, y); lamp(x + 118, y); crow(x - 40, y - 124, t);
+    tree(x - 128, y); lamp(x + 118, y);
   },
 ];
 
@@ -427,7 +428,7 @@ function paint(t, dark, still) {
   }
   const cam = (shown / leg) * gap;
   if (still) t = 2500;
-  const horizon = Math.round(h * (w > h ? .65 : .59)), path = Math.round(h * (w > h ? .81 : .74));
+  const horizon = Math.round(h * (w > h ? .65 : .59)), path = Math.round(h * (w > h ? .72 : .74));
   const sky = night ? ["#090F28", "#0D1533", "#111C3E", "#172449", "#1D2D56", "#253864", "#2E4472", "#38517F"] : ["#4E9FE0", "#5DAEE8", "#6DBCEE", "#81C9F1", "#95D3F3", "#ADDDF5", "#C5E7F4", "#DDEEE9"];
   const band = horizon / sky.length;
   sky.forEach((col, i) => { r(col, 0, i * band, w, band + 1); if (i) for (let x = 0; x < w; x += 2) { r(col, x, i * band - 1, 1, 1); r(col, x + 1, i * band - 3, 1, 1); } });
@@ -435,17 +436,17 @@ function paint(t, dark, still) {
     for (let i = 0; i < 110; i++) if ((i + Math.floor(t / 600)) % 11) r("#C9D4FF", (i * 79) % w, (i * 47) % Math.round(horizon * .72), 1, 1);
     disc("#3B4A78", w - 46, h * .2, 15); disc("#EEF1FF", w - 46, h * .2, 12); disc("#C9D0EC", w - 50, h * .2 + 3, 3);
   } else { disc("#FFEFA8", w - 46, h * .2, 16); disc("#FFD84D", w - 46, h * .2, 12); disc("#FFE680", w - 49, h * .2 - 3, 5); }
-  for (let i = 0; i < 6; i++) { // clouds drift and slide past slowly
+  for (let i = 0; i < 3; i++) { // clouds drift and slide past slowly
     const x = ((((i * 137 + t / 260 - cam * .08) % (w + 90)) + w + 90) % (w + 90)) - 45, y = h * (.13 + (i % 3) * .11), s = 1 - (i % 3) * .2;
     for (const [dy, col] of [[2, night ? "#2C3D66" : "#DCEFFA"], [0, night ? "#3A4D7A" : "#FFFFFF"]]) { disc(col, x, y + dy, Math.round(7 * s)); disc(col, x + 11 * s, y - 4 * s + dy, Math.round(10 * s)); disc(col, x + 23 * s, y + dy, Math.round(8 * s)); r(col, x, y + dy, 23 * s, 7 * s + 1); }
   }
   for (let x = 0; x < w; x += .5) { const u = x + cam * .2, top = horizon - 22 - q(7 * Math.sin(u / 37) + 4 * Math.sin(u / 11)); r(night ? "#1B2B47" : "#8FB7A4", x, top, .5, horizon - top); r(night ? "#243759" : "#A8C9B2", x, top, .5, 2); if (Math.floor(u) % 7 === 0) r(night ? "#152339" : "#7BA692", x, top + 5 + Math.floor(u) % 11, 2, 1); }
   const seaEnd = path + 2; // reaches under the curved shoreline
   (night ? ["#122A52", "#14305C", "#173766"] : ["#2673B8", "#2F86C9", "#3D9AD6"]).forEach((col, i) => r(col, 0, horizon - 8 + i * (seaEnd - horizon + 8) / 3, w, (seaEnd - horizon + 8) / 3 + 1));
-  for (let row = 0; horizon - 4 + row * 5 < seaEnd - 3; row++) for (let x = -30; x < w + 30; x += 26) r(night ? "#3E659C" : "#8FD0F2", x + (((t / 130 + row * 11 - cam * .4) % 26) + 26) % 26, horizon - 4 + row * 5, 6 + (row % 3) * 2, 1);
-  for (let i = 0; i < 90; i++) r(night ? "#5C7FB5" : "#D8F3FF", (((i * 53 + t / 90 - cam * .4) % w) + w) % w, horizon - 4 + ((i * 29) % Math.max(1, seaEnd - horizon - 4)), (i + Math.floor(t / 400)) % 3 ? 1.5 : .5, .5);
+  for (let row = 0; horizon - 4 + row * 5 < seaEnd - 3; row++) for (let x = -30; x < w + 30; x += 52) r(night ? "#3E659C" : "#8FD0F2", x + (((t / 320 + row * 23 - cam * .4) % 52) + 52) % 52, horizon - 4 + row * 5, 6 + (row % 3) * 2, 1);
+  for (let i = 0; i < 24; i++) r(night ? "#5C7FB5" : "#D8F3FF", (((i * 53 + t / 90 - cam * .4) % w) + w) % w, horizon - 4 + ((i * 29) % Math.max(1, seaEnd - horizon - 4)), (i + Math.floor(t / 400)) % 3 ? 1.5 : .5, .5);
   if (!night) { // paragliders riding the breeze, like off Black's Beach
-    [[20, .27, 9, "#E0322B", "#FFCD00"], [220, .38, 13, "#7B4FD0", "#5DE0E6"], [400, .32, 7, "#FF9A4D", "#FFFFFF"]].forEach(([at, high, speed, main, stripe], i) => {
+    [[220, .36, 8, "#7B4FD0", "#5DE0E6"]].forEach(([at, high, speed, main, stripe], i) => {
       const lap = w + 160, x = ((((at + t / 1000 * speed - cam * .15) % lap) + lap) % lap) - 80, y = h * high + Math.sin(t / 900 + i * 2) * 3;
       for (let dx = -16; dx <= 16; dx += .5) { const dip = (dx / 16) ** 2 * 7; r(Math.floor((dx + 16) / 5) % 2 ? stripe : main, x + dx, y + dip, .5, 4 - Math.abs(dx) / 9); r("#00000030", x + dx, y + dip + 3.5 - Math.abs(dx) / 9, .5, .5); }
       for (const dx of [-14, -7, 7, 14]) for (let p = 0; p < 1; p += .04) r("#4A5066", x + dx * (1 - p), y + (dx / 16) ** 2 * 7 + 3 + p * (15 - (dx / 16) ** 2 * 7), .5, .5);
@@ -457,7 +458,7 @@ function paint(t, dark, still) {
   r("#7A4B30", boat, horizon, 19, 3);
 
   if (!night) {
-    const x = ((t / 30) % (w + 90)) - 45, jump = Math.sin((t / 30) / 27), shore = path - 44, y = shore + 14 - Math.max(0, jump) * 26;
+    const x = ((t / 30) % (w * 3)) - 45, jump = Math.sin((t / 30) / 27), shore = path - 44, y = shore + 14 - Math.max(0, jump) * 26;
     if (jump > -0.15) {
       r("#557796", x + 8, y, 20, 8); r("#557796", x + 12, y - 2, 14, 2); r("#557796", x + 27, y + 2, 6, 5); r("#557796", x + 33, y + 4, 5, 2);
       r("#557796", x + 17, y - 7, 3, 5); r("#557796", x + 15, y - 5, 2, 3); r("#557796", x + 4, y + 3, 5, 4);
@@ -465,7 +466,7 @@ function paint(t, dark, still) {
       r("#7FA3C2", x + 12, y, 16, 2); r("#D6E6F2", x + 12, y + 6, 18, 2); r("#41607E", x + 18, y + 7, 3, 4); r("#10202E", x + 29, y + 3, 2, 2);
     } else for (let i = 0; i < 6; i++) r("#D6F0FF", x + 6 + i * 4, shore + 12 - (i % 3) * 2, 2, 2);
   }
-  { const step = 86, shift = cam * .6, base = path - 13;
+  { const step = 150, shift = cam * .6, base = path - 13;
     for (let n = Math.floor(shift / step) - 1; n * step - shift < w + 60; n++) {
       const k = ((n % 11) + 11) % 11, x = Math.round(n * step - shift);
       if (k % 4 !== 3) { tree(x, base, .48 + (k % 3) * .09, true); if (k % 2) tree(x + 17, base + 1, .4, true); }
@@ -499,16 +500,21 @@ function paint(t, dark, still) {
       c.globalAlpha = pulse * .5; disc("#19D9FF", x, y, 4); c.globalAlpha = pulse; r("#C9FFFF", x - .5, y - .5, 1.5, 1.5); c.globalAlpha = 1;
     }
   }
+  const wide = Math.ceil(w / DEPTH), edge = (wide - w) / 2;
+  if (layer.width !== wide * 2 || layer.height !== h * 2) { layer.width = wide * 2; layer.height = h * 2; }
+  const front = c; c = layer.getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, wide, h);
   SCENES.forEach((scene, i) => {
     let x = w / 2 + i * gap - cam;
     x = ((((x + gap * 4) % (gap * 9)) + gap * 9) % (gap * 9)) - gap * 4; // the route loops
-    if (x > -260 && x < w + 260) scene(Math.round(x), path + drop(x) - 2, t);
+    if (x > -300 && x < w + 300) scene(Math.round(x + edge), path - 2, t);
   });
+  c = front;
+  c.globalAlpha = .88; c.drawImage(layer, 0, path - 9 - path * DEPTH, w, h * DEPTH); c.globalAlpha = 1;
   for (let n = Math.floor((cam - w) / gap) - 1; n <= (cam + w) / gap + 1; n++) { // between the stops
     const x = w / 2 + n * gap + gap / 2 - cam;
     if (x > -110 && x < w + 110) between(n, Math.round(x), path + drop(x) - 2, t);
   }
-  const hx = w > h ? Math.round(w * .15) : w / 2 - 8, groundAt = (x) => path + drop(x) - 2;
+  const hx = w / 2 - 8, groundAt = (x) => path + drop(x) - 2;
   effects(t, cam, path, groundAt);
   riders(t, cam, w, groundAt);
   hero(t, cam, hx, path, tier, progress, moving);
